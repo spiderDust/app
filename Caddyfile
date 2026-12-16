@@ -1,0 +1,29 @@
+# Local development server. See https://frankenphp.dev/docs/symfony/
+localhost
+
+mercure {
+	anonymous
+}
+
+root public/
+
+php_server {
+	# Reload the browser when application files change.
+	hot_reload {
+		watch src/
+		watch templates/
+		watch config/
+		watch public/*.php
+		watch .env
+	}
+
+	# Worker mode keeps the kernel in memory. Restart the worker when its code changes.
+	worker {
+		file ./public/index.php
+		watch src/
+		watch templates/
+		watch config/
+		watch public/*.php
+		watch .env
+	}
+}
