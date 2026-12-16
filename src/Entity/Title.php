@@ -4,15 +4,27 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
 use App\Enum\TitleType;
 use App\Repository\TitleRepository;
 use App\Traits\SoftDeletableTrait;
 use App\Traits\TimestampableTrait;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
+#[ApiResource(
+    operations: [
+        new GetCollection(normalizationContext: ['groups' => ['title:read', 'timestamp:read', 'softdelete:read']]),
+        new Get(normalizationContext: ['groups' => ['title:read', 'timestamp:read', 'softdelete:read']]),
+    ],
+    openapi: new OpenApiOperation(tags: ['Title']),
+)]
 #[ORM\Entity(repositoryClass: TitleRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 #[ORM\Index(name: 'idx_title_type', columns: ['type'])]
@@ -21,51 +33,66 @@ class Title
     use SoftDeletableTrait;
     use TimestampableTrait;
 
+    #[Groups(['title:read'])]
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
+    #[Groups(['title:read', 'title:write'])]
     #[ORM\Column(enumType: TitleType::class)]
     private ?TitleType $type = null;
 
+    #[Groups(['title:read', 'title:write'])]
     #[ORM\Column(length: 255)]
     private ?string $name = null;
 
+    #[Groups(['title:read', 'title:write'])]
     #[ORM\Column(length: 255, unique: true)]
     private ?string $slug = null;
 
+    #[Groups(['title:read', 'title:write'])]
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $originalName = null;
 
+    #[Groups(['title:read', 'title:write'])]
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $overview = null;
 
+    #[Groups(['title:read', 'title:write'])]
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $releaseDate = null;
 
+    #[Groups(['title:read'])]
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $firstAirDate = null;
 
+    #[Groups(['title:read'])]
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $lastAirDate = null;
 
+    #[Groups(['title:read', 'title:write'])]
     #[ORM\Column(nullable: true)]
     private ?int $runtime = null;
 
+    #[Groups(['title:read', 'title:write'])]
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $posterPath = null;
 
+    #[Groups(['title:read', 'title:write'])]
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $backdropPath = null;
 
     /** @var array<string, string>|null */
+    #[Groups(['title:read', 'title:write'])]
     #[ORM\Column(nullable: true)]
     private ?array $externalIds = null;
 
+    #[Groups(['title:read', 'title:write'])]
     #[ORM\Column(length: 32, nullable: true)]
     private ?string $imdbId = null;
 
+    #[Groups(['title:read', 'title:write'])]
     #[ORM\Column(length: 32, nullable: true)]
     private ?string $tmdbId = null;
 
