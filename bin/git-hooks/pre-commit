@@ -2,5 +2,8 @@
 echo "Running PHP-CS-Fixer..."
 ./vendor/bin/php-cs-fixer fix --dry-run --diff --allow-risky=yes || exit 1
 
+echo "Running Rector..."
+./vendor/bin/rector process --dry-run --no-progress-bar || exit 1
+
 echo "Running PHPStan..."
 ./vendor/bin/phpstan analyse --memory-limit=512M || exit 1
