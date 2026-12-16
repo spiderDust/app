@@ -23,7 +23,7 @@ class TitleTest extends TestCase
             ->setRuntime(116)
             ->setImdbId('tt0088763')
             ->setTmdbId('10523')
-            ->setExternalIds(['plex' => '123', 'rt' => '456']);
+            ->setExternalIds(['rt' => '11492', 'letterboxd' => 'back-to-the-future-1985']);
 
         self::assertSame(TitleType::Movie, $title->getType());
         self::assertSame('Back to the Future', $title->getName());
@@ -34,7 +34,7 @@ class TitleTest extends TestCase
         self::assertSame(116, $title->getRuntime());
         self::assertSame('tt0088763', $title->getImdbId());
         self::assertSame('10523', $title->getTmdbId());
-        self::assertSame(['plex' => '123', 'rt' => '456'], $title->getExternalIds());
+        self::assertSame(['rt' => '11492', 'letterboxd' => 'back-to-the-future-1985'], $title->getExternalIds());
     }
 
     public function testNewTitleHasNoValues(): void
