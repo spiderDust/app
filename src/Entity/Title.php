@@ -6,15 +6,21 @@ namespace App\Entity;
 
 use App\Enum\TitleType;
 use App\Repository\TitleRepository;
+use App\Traits\SoftDeletableTrait;
+use App\Traits\TimestampableTrait;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: TitleRepository::class)]
+#[ORM\HasLifecycleCallbacks]
 #[ORM\Index(name: 'idx_title_type', columns: ['type'])]
 class Title
 {
+    use SoftDeletableTrait;
+    use TimestampableTrait;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
