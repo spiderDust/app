@@ -1,0 +1,6 @@
+#!/bin/bash
+echo "Pulling latest changes..."
+git pull
+
+echo "Running PHPUnit tests..."
+./vendor/bin/phpunit || exit 1
