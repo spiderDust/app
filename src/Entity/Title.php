@@ -1,0 +1,250 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Entity;
+
+use App\Enum\TitleType;
+use App\Repository\TitleRepository;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
+
+#[ORM\Entity(repositoryClass: TitleRepository::class)]
+#[ORM\Index(name: 'idx_title_type', columns: ['type'])]
+class Title
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(enumType: TitleType::class)]
+    private ?TitleType $type = null;
+
+    #[ORM\Column(length: 255)]
+    private ?string $name = null;
+
+    #[ORM\Column(length: 255, unique: true)]
+    private ?string $slug = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $originalName = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $overview = null;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $releaseDate = null;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $firstAirDate = null;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $lastAirDate = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $runtime = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $posterPath = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $backdropPath = null;
+
+    /** @var array<string, string>|null */
+    #[ORM\Column(nullable: true)]
+    private ?array $externalIds = null;
+
+    #[ORM\Column(length: 32, nullable: true)]
+    private ?string $imdbId = null;
+
+    #[ORM\Column(length: 32, nullable: true)]
+    private ?string $tmdbId = null;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getType(): ?TitleType
+    {
+        return $this->type;
+    }
+
+    public function setType(TitleType $type): static
+    {
+        $this->type = $type;
+
+        return $this;
+    }
+
+    public function getName(): ?string
+    {
+        return $this->name;
+    }
+
+    public function setName(string $name): static
+    {
+        $this->name = $name;
+
+        return $this;
+    }
+
+    public function getSlug(): ?string
+    {
+        return $this->slug;
+    }
+
+    public function setSlug(string $slug): static
+    {
+        $this->slug = $slug;
+
+        return $this;
+    }
+
+    public function getOriginalName(): ?string
+    {
+        return $this->originalName;
+    }
+
+    public function setOriginalName(?string $originalName): static
+    {
+        $this->originalName = $originalName;
+
+        return $this;
+    }
+
+    public function getOverview(): ?string
+    {
+        return $this->overview;
+    }
+
+    public function setOverview(?string $overview): static
+    {
+        $this->overview = $overview;
+
+        return $this;
+    }
+
+    public function getReleaseDate(): ?\DateTimeImmutable
+    {
+        return $this->releaseDate;
+    }
+
+    public function setReleaseDate(?\DateTimeImmutable $releaseDate): static
+    {
+        $this->releaseDate = $releaseDate;
+
+        return $this;
+    }
+
+    public function getFirstAirDate(): ?\DateTimeImmutable
+    {
+        return $this->firstAirDate;
+    }
+
+    public function setFirstAirDate(?\DateTimeImmutable $firstAirDate): static
+    {
+        $this->firstAirDate = $firstAirDate;
+
+        return $this;
+    }
+
+    public function getLastAirDate(): ?\DateTimeImmutable
+    {
+        return $this->lastAirDate;
+    }
+
+    public function setLastAirDate(?\DateTimeImmutable $lastAirDate): static
+    {
+        $this->lastAirDate = $lastAirDate;
+
+        return $this;
+    }
+
+    public function getRuntime(): ?int
+    {
+        return $this->runtime;
+    }
+
+    public function setRuntime(?int $runtime): static
+    {
+        $this->runtime = $runtime;
+
+        return $this;
+    }
+
+    public function getPosterPath(): ?string
+    {
+        return $this->posterPath;
+    }
+
+    public function setPosterPath(?string $posterPath): static
+    {
+        $this->posterPath = $posterPath;
+
+        return $this;
+    }
+
+    public function getBackdropPath(): ?string
+    {
+        return $this->backdropPath;
+    }
+
+    public function setBackdropPath(?string $backdropPath): static
+    {
+        $this->backdropPath = $backdropPath;
+
+        return $this;
+    }
+
+    /** @return array<string, string>|null */
+    public function getExternalIds(): ?array
+    {
+        return $this->externalIds;
+    }
+
+    /** @param array<string, string>|null $externalIds */
+    public function setExternalIds(?array $externalIds): static
+    {
+        $this->externalIds = $externalIds;
+
+        return $this;
+    }
+
+    public function getImdbId(): ?string
+    {
+        return $this->imdbId;
+    }
+
+    public function setImdbId(?string $imdbId): static
+    {
+        $this->imdbId = $imdbId;
+
+        return $this;
+    }
+
+    public function getTmdbId(): ?string
+    {
+        return $this->tmdbId;
+    }
+
+    public function setTmdbId(?string $tmdbId): static
+    {
+        $this->tmdbId = $tmdbId;
+
+        return $this;
+    }
+
+    #[Assert\Callback]
+    public function validateExternalIds(ExecutionContextInterface $context): void
+    {
+        if (!$this->imdbId && !$this->tmdbId) {
+            $context->buildViolation('Provide an IMDb ID or a TMDB ID.')
+                ->atPath('imdbId')
+                ->addViolation();
+        }
+    }
+}
