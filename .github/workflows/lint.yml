@@ -23,7 +23,7 @@ jobs:
             - name: PHP-CS-Fixer
               uses: docker://ghcr.io/php-cs-fixer/php-cs-fixer:3-php8.4
               with:
-                  args: check --diff --using-cache=no
+                  args: check --diff --using-cache=no --allow-risky=yes
 
     linters:
         name: Linters
