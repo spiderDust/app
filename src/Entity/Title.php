@@ -12,6 +12,8 @@ use App\Enum\TitleType;
 use App\Repository\TitleRepository;
 use App\Traits\SoftDeletableTrait;
 use App\Traits\TimestampableTrait;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -20,8 +22,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ApiResource(
     operations: [
-        new GetCollection(normalizationContext: ['groups' => ['title:read', 'timestamp:read', 'softdelete:read']]),
-        new Get(normalizationContext: ['groups' => ['title:read', 'timestamp:read', 'softdelete:read']]),
+        new GetCollection(normalizationContext: ['groups' => ['title:read', 'genre:read', 'timestamp:read', 'softdelete:read']]),
+        new Get(normalizationContext: ['groups' => ['title:read', 'genre:read', 'timestamp:read', 'softdelete:read']]),
     ],
     openapi: new OpenApiOperation(tags: ['Title']),
 )]
@@ -95,6 +97,18 @@ class Title
     #[Groups(['title:read', 'title:write'])]
     #[ORM\Column(length: 32, nullable: true)]
     private ?string $tmdbId = null;
+
+    /**
+     * @var Collection<int, Genre>
+     */
+    #[Groups(['title:read', 'title:write'])]
+    #[ORM\ManyToMany(targetEntity: Genre::class, inversedBy: 'titles')]
+    private Collection $genres;
+
+    public function __construct()
+    {
+        $this->genres = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -279,5 +293,29 @@ class Title
                 ->atPath('imdbId')
                 ->addViolation();
         }
+    }
+
+    /**
+     * @return Collection<int, Genre>
+     */
+    public function getGenres(): Collection
+    {
+        return $this->genres;
+    }
+
+    public function addGenre(Genre $genre): static
+    {
+        if (!$this->genres->contains($genre)) {
+            $this->genres->add($genre);
+        }
+
+        return $this;
+    }
+
+    public function removeGenre(Genre $genre): static
+    {
+        $this->genres->removeElement($genre);
+
+        return $this;
     }
 }
