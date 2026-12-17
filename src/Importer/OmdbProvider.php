@@ -13,6 +13,8 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 #[AutoconfigureTag('app.metadata_provider')]
 final readonly class OmdbProvider implements MetadataProviderInterface
 {
+    use NormalizesNullableStrings;
+
     public function __construct(
         #[Target('omdb')]
         private HttpClientInterface $client,
@@ -81,11 +83,11 @@ final readonly class OmdbProvider implements MetadataProviderInterface
             name: $name,
             provider: $this->getName(),
             imdbId: $this->nullableString($data['imdbID'] ?? null),
+            overview: $this->nullableString($data['Plot'] ?? null),
             releaseDate: $releaseDate,
             runtime: $this->parseRuntime($this->nullableString($data['Runtime'] ?? null)),
             posterPath: $this->nullableString($data['Poster'] ?? null),
             genres: $genres,
-            overview: $this->nullableString($data['Plot'] ?? null),
         );
     }
 
@@ -96,22 +98,5 @@ final readonly class OmdbProvider implements MetadataProviderInterface
         }
 
         return (int) $matches[0];
-    }
-
-    private function nullableString(mixed $value): ?string
-    {
-        if (null === $value || '' === $value || 'N/A' === $value) {
-            return null;
-        }
-
-        if (\is_string($value)) {
-            return $value;
-        }
-
-        if (\is_int($value) || \is_float($value)) {
-            return (string) $value;
-        }
-
-        return null;
     }
 }

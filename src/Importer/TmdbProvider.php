@@ -8,11 +8,18 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
+use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 #[AutoconfigureTag('app.metadata_provider')]
 final readonly class TmdbProvider implements MetadataProviderInterface
 {
+    use NormalizesNullableStrings;
+
     public function __construct(
         #[Target('tmdb')]
         private HttpClientInterface $client,
@@ -50,6 +57,13 @@ final readonly class TmdbProvider implements MetadataProviderInterface
         });
     }
 
+    /**
+     * @throws DecodingExceptionInterface
+     * @throws ClientExceptionInterface
+     * @throws ServerExceptionInterface
+     * @throws RedirectionExceptionInterface
+     * @throws TransportExceptionInterface
+     */
     private function fetchFromApi(MetadataQuery $query): ?TitleData
     {
         if (null !== $query->tmdbId) {
@@ -118,22 +132,5 @@ final readonly class TmdbProvider implements MetadataProviderInterface
             genres: $genres,
             overview: $this->nullableString($movie['overview'] ?? null),
         );
-    }
-
-    private function nullableString(mixed $value): ?string
-    {
-        if (null === $value || '' === $value || 'N/A' === $value) {
-            return null;
-        }
-
-        if (\is_string($value)) {
-            return $value;
-        }
-
-        if (\is_int($value) || \is_float($value)) {
-            return (string) $value;
-        }
-
-        return null;
     }
 }
