@@ -5,3 +5,7 @@ http_client:
             base_uri: 'https://www.omdbapi.com/'
             query:
                 apikey: '%env(OMDB_API_KEY)%'
+        tmdb:
+            base_uri: 'https://api.themoviedb.org/3/'
+            query:
+                api_key: '%env(TMDB_API_KEY)%'
