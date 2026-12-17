@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
+use App\Api\Groups as ApiGroups;
 use App\Repository\GenreRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -16,25 +17,25 @@ use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ApiResource(
     operations: [
-        new GetCollection(normalizationContext: ['groups' => ['genre:read']]),
-        new Get(normalizationContext: ['groups' => ['genre:read']]),
+        new GetCollection(normalizationContext: ['groups' => [ApiGroups::GENRE_READ]]),
+        new Get(normalizationContext: ['groups' => [ApiGroups::GENRE_READ]]),
     ],
     openapi: new OpenApiOperation(tags: ['Genre']),
 )]
 #[ORM\Entity(repositoryClass: GenreRepository::class)]
 class Genre
 {
-    #[Groups(['genre:read'])]
+    #[Groups([ApiGroups::GENRE_READ])]
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
-    #[Groups(['genre:read', 'genre:write'])]
+    #[Groups([ApiGroups::GENRE_READ, ApiGroups::GENRE_WRITE])]
     #[ORM\Column(length: 100)]
     private ?string $name = null;
 
-    #[Groups(['genre:read', 'genre:write'])]
+    #[Groups([ApiGroups::GENRE_READ, ApiGroups::GENRE_WRITE])]
     #[ORM\Column(length: 100, unique: true)]
     private ?string $slug = null;
 

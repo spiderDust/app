@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Api;
+
+final class Groups
+{
+    // Title
+    public const string TITLE_READ = 'title:read';
+    public const string TITLE_WRITE = 'title:write';
+    public const array TITLE_READ_CONTEXT = [
+        self::TITLE_READ,
+        self::GENRE_READ,
+        self::TIMESTAMP_READ,
+        self::SOFT_DELETE_READ,
+    ];
+
+    // Genre
+    public const string GENRE_READ = 'genre:read';
+    public const string GENRE_WRITE = 'genre:write';
+
+    // TimestampableTrait
+    public const string TIMESTAMP_READ = 'timestamp:read';
+
+    // SoftDeletableTrait
+    public const string SOFT_DELETE_READ = 'softdelete:read';
+}

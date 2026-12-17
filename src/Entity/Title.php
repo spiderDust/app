@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
+use App\Api\Groups as ApiGroups;
 use App\Enum\TitleType;
 use App\Repository\TitleRepository;
 use App\Traits\SoftDeletableTrait;
@@ -22,8 +23,8 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ApiResource(
     operations: [
-        new GetCollection(normalizationContext: ['groups' => ['title:read', 'genre:read', 'timestamp:read', 'softdelete:read']]),
-        new Get(normalizationContext: ['groups' => ['title:read', 'genre:read', 'timestamp:read', 'softdelete:read']]),
+        new GetCollection(normalizationContext: ['groups' => ApiGroups::TITLE_READ_CONTEXT]),
+        new Get(normalizationContext: ['groups' => ApiGroups::TITLE_READ_CONTEXT]),
     ],
     openapi: new OpenApiOperation(tags: ['Title']),
 )]
@@ -35,73 +36,73 @@ class Title
     use SoftDeletableTrait;
     use TimestampableTrait;
 
-    #[Groups(['title:read'])]
+    #[Groups([ApiGroups::TITLE_READ])]
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
-    #[Groups(['title:read', 'title:write'])]
+    #[Groups([ApiGroups::TITLE_READ, ApiGroups::TITLE_WRITE])]
     #[ORM\Column(enumType: TitleType::class)]
     private ?TitleType $type = null;
 
-    #[Groups(['title:read', 'title:write'])]
+    #[Groups([ApiGroups::TITLE_READ, ApiGroups::TITLE_WRITE])]
     #[ORM\Column(length: 255)]
     private ?string $name = null;
 
-    #[Groups(['title:read', 'title:write'])]
+    #[Groups([ApiGroups::TITLE_READ, ApiGroups::TITLE_WRITE])]
     #[ORM\Column(length: 255, unique: true)]
     private ?string $slug = null;
 
-    #[Groups(['title:read', 'title:write'])]
+    #[Groups([ApiGroups::TITLE_READ, ApiGroups::TITLE_WRITE])]
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $originalName = null;
 
-    #[Groups(['title:read', 'title:write'])]
+    #[Groups([ApiGroups::TITLE_READ, ApiGroups::TITLE_WRITE])]
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $overview = null;
 
-    #[Groups(['title:read', 'title:write'])]
+    #[Groups([ApiGroups::TITLE_READ, ApiGroups::TITLE_WRITE])]
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $releaseDate = null;
 
-    #[Groups(['title:read'])]
+    #[Groups([ApiGroups::TITLE_READ])]
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $firstAirDate = null;
 
-    #[Groups(['title:read'])]
+    #[Groups([ApiGroups::TITLE_READ])]
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $lastAirDate = null;
 
-    #[Groups(['title:read', 'title:write'])]
+    #[Groups([ApiGroups::TITLE_READ, ApiGroups::TITLE_WRITE])]
     #[ORM\Column(nullable: true)]
     private ?int $runtime = null;
 
-    #[Groups(['title:read', 'title:write'])]
+    #[Groups([ApiGroups::TITLE_READ, ApiGroups::TITLE_WRITE])]
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $posterPath = null;
 
-    #[Groups(['title:read', 'title:write'])]
+    #[Groups([ApiGroups::TITLE_READ, ApiGroups::TITLE_WRITE])]
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $backdropPath = null;
 
     /** @var array<string, string>|null */
-    #[Groups(['title:read', 'title:write'])]
+    #[Groups([ApiGroups::TITLE_READ, ApiGroups::TITLE_WRITE])]
     #[ORM\Column(nullable: true)]
     private ?array $externalIds = null;
 
-    #[Groups(['title:read', 'title:write'])]
+    #[Groups([ApiGroups::TITLE_READ, ApiGroups::TITLE_WRITE])]
     #[ORM\Column(length: 32, nullable: true)]
     private ?string $imdbId = null;
 
-    #[Groups(['title:read', 'title:write'])]
+    #[Groups([ApiGroups::TITLE_READ, ApiGroups::TITLE_WRITE])]
     #[ORM\Column(length: 32, nullable: true)]
     private ?string $tmdbId = null;
 
     /**
      * @var Collection<int, Genre>
      */
-    #[Groups(['title:read', 'title:write'])]
+    #[Groups([ApiGroups::TITLE_READ, ApiGroups::TITLE_WRITE])]
     #[ORM\ManyToMany(targetEntity: Genre::class, inversedBy: 'titles')]
     private Collection $genres;
 

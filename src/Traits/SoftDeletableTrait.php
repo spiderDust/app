@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Traits;
 
+use App\Api\Groups as ApiGroups;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 trait SoftDeletableTrait
 {
-    #[Groups(['softdelete:read'])]
+    #[Groups([ApiGroups::SOFT_DELETE_READ])]
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $deletedAt = null;
 

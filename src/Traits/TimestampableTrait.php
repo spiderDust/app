@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace App\Traits;
 
+use App\Api\Groups as ApiGroups;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 trait TimestampableTrait
 {
-    #[Groups(['timestamp:read'])]
+    #[Groups([ApiGroups::TIMESTAMP_READ])]
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private ?\DateTimeImmutable $createdAt = null;
 
-    #[Groups(['timestamp:read'])]
+    #[Groups([ApiGroups::TIMESTAMP_READ])]
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private ?\DateTimeImmutable $updatedAt = null;
 
