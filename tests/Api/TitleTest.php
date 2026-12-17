@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Api;
 
 use ApiPlatform\Test\ApiTestCase;
+use App\Entity\Genre;
 use App\Entity\Title;
 use App\Enum\TitleType;
 use Doctrine\ORM\EntityManagerInterface;
@@ -19,7 +20,13 @@ class TitleTest extends ApiTestCase
         self::bootKernel();
 
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        $entityManager->createQuery('DELETE FROM App\Entity\Title')->execute();
+        foreach ($entityManager->getRepository(Title::class)->findAll() as $title) {
+            $entityManager->remove($title);
+        }
+        foreach ($entityManager->getRepository(Genre::class)->findAll() as $genre) {
+            $entityManager->remove($genre);
+        }
+        $entityManager->flush();
     }
 
     public function testGetCollectionReturnsSeededTitle(): void
@@ -43,6 +50,7 @@ class TitleTest extends ApiTestCase
         self::assertJsonContains([
             'name' => 'Back to the Future',
             'imdbId' => 'tt0088763',
+            'genres' => [['name' => 'Sci-Fi']],
         ]);
     }
 
@@ -65,7 +73,13 @@ class TitleTest extends ApiTestCase
             ->setTmdbId('10523')
             ->setReleaseDate(new \DateTimeImmutable('1985-07-03'));
 
+        $genre = new Genre()
+            ->setName('Sci-Fi')
+            ->setSlug('sci-fi');
+        $title->addGenre($genre);
+
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->persist($genre);
         $entityManager->persist($title);
         $entityManager->flush();
 

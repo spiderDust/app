@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DataFixtures;
 
+use App\Entity\Genre;
 use App\Entity\Title;
 use App\Enum\TitleType;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -13,6 +14,15 @@ class TitleFixtures extends Fixture
 {
     public function load(ObjectManager $manager): void
     {
+        $adventure = $this->createGenre('Adventure', 'adventure');
+        $sciFi = $this->createGenre('Sci-Fi', 'sci-fi');
+        $horror = $this->createGenre('Horror', 'horror');
+        $drama = $this->createGenre('Drama', 'drama');
+
+        foreach ([$adventure, $sciFi, $horror, $drama] as $genre) {
+            $manager->persist($genre);
+        }
+
         $manager->persist($this->createTitle(
             'Back to the Future',
             'back-to-the-future',
@@ -20,6 +30,7 @@ class TitleFixtures extends Fixture
             'tt0088763',
             '10523',
             116,
+            [$adventure, $sciFi],
         ));
         $manager->persist($this->createTitle(
             'Blade Runner',
@@ -28,6 +39,7 @@ class TitleFixtures extends Fixture
             'tt0083658',
             '335',
             117,
+            [$sciFi, $drama],
         ));
         $manager->persist($this->createTitle(
             'The Thing',
@@ -36,14 +48,20 @@ class TitleFixtures extends Fixture
             'tt0084787',
             '4153',
             109,
+            [$horror, $sciFi],
         ));
 
         $manager->flush();
     }
 
-    /**
-     * @throws \DateMalformedStringException
-     */
+    private function createGenre(string $name, string $slug): Genre
+    {
+        return new Genre()
+            ->setName($name)
+            ->setSlug($slug);
+    }
+
+    /** @param list<Genre> $genres */
     private function createTitle(
         string $name,
         string $slug,
@@ -51,8 +69,9 @@ class TitleFixtures extends Fixture
         string $imdbId,
         string $tmdbId,
         int $runtime,
+        array $genres,
     ): Title {
-        return new Title()
+        $title = new Title()
             ->setType(TitleType::Movie)
             ->setName($name)
             ->setSlug($slug)
@@ -62,5 +81,11 @@ class TitleFixtures extends Fixture
             ->setImdbId($imdbId)
             ->setTmdbId($tmdbId)
             ->setExternalIds(['rt' => $tmdbId, 'letterboxd' => $slug]);
+
+        foreach ($genres as $genre) {
+            $title->addGenre($genre);
+        }
+
+        return $title;
     }
 }
