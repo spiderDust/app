@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Dto\TitleListItem;
 use App\Entity\Title;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -16,6 +17,39 @@ class TitleRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Title::class);
+    }
+
+    /** @return list<TitleListItem> */
+    public function getTitles(): array
+    {
+        /** @var list<TitleListItem> $rows */
+        $rows = $this->createQueryBuilder('t')
+            ->select(\sprintf(
+                'NEW %s(t.id, t.name, t.releaseDate, t.runtime, t.overview, t.type, t.posterPath, t.imdbId, c.name, g.name)',
+                TitleListItem::class,
+            ))
+            ->leftJoin('t.collection', 'c')
+            ->leftJoin('t.genres', 'g')
+            ->where('t.deletedAt IS NULL')
+            ->orderBy('t.releaseDate', 'DESC')
+            ->addOrderBy('t.id', 'ASC')
+            ->addOrderBy('g.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        $titles = [];
+        foreach ($rows as $row) {
+            if (!isset($titles[$row->id])) {
+                $titles[$row->id] = $row;
+                continue;
+            }
+
+            foreach ($row->getGenres() as $genre) {
+                $titles[$row->id]->addGenre($genre);
+            }
+        }
+
+        return array_values($titles);
     }
 
     //    /**
