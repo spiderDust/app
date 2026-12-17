@@ -8,7 +8,9 @@ use ApiPlatform\Test\ApiTestCase;
 use App\Entity\Title;
 use App\Enum\TitleType;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\Group;
 
+#[Group('database')]
 class TitleTest extends ApiTestCase
 {
     protected function setUp(): void

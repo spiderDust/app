@@ -13,9 +13,9 @@ permissions:
     contents: read
 
 jobs:
-    test:
-        name: "${{ matrix.operating-system }} / PHP ${{ matrix.php-version }}"
-        runs-on: ${{ matrix.operating-system }}
+    test-linux:
+        name: "ubuntu-latest / PHP 8.6"
+        runs-on: ubuntu-latest
         continue-on-error: false
 
         services:
@@ -33,16 +33,6 @@ jobs:
                     --health-timeout=5s
                     --health-retries=10
 
-        strategy:
-            matrix:
-                operating-system: ['ubuntu-latest']
-                php-version: ['8.6']
-                include:
-                    - operating-system: 'macos-26-intel'
-                      php-version: '8.6'
-                    - operating-system: 'windows-latest'
-                      php-version: '8.6'
-
         steps:
             - name: "Checkout code"
               uses: actions/checkout@v7
@@ -52,7 +42,7 @@ jobs:
               with:
                   coverage: "none"
                   extensions: "intl, mbstring, pdo_pgsql, zip"
-                  php-version: ${{ matrix.php-version }}
+                  php-version: '8.6'
                   tools: composer:v2
 
             - name: "Add PHPUnit matcher"
@@ -69,3 +59,34 @@ jobs:
 
             - name: "Run tests"
               run: vendor/bin/phpunit
+
+    test-other:
+        name: "${{ matrix.operating-system }} / PHP ${{ matrix.php-version }}"
+        runs-on: ${{ matrix.operating-system }}
+        continue-on-error: false
+
+        strategy:
+            matrix:
+                operating-system: ['macos-26-intel', 'windows-latest']
+                php-version: ['8.6']
+
+        steps:
+            - name: "Checkout code"
+              uses: actions/checkout@v7
+
+            - name: "Install PHP with extensions"
+              uses: shivammathur/setup-php@v2
+              with:
+                  coverage: "none"
+                  extensions: "intl, mbstring, zip"
+                  php-version: ${{ matrix.php-version }}
+                  tools: composer:v2
+
+            - name: "Add PHPUnit matcher"
+              run: echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
+
+            - name: "Install dependencies"
+              run: composer install --ansi --no-interaction --no-progress
+
+            - name: "Run tests without database"
+              run: vendor/bin/phpunit --exclude-group database
