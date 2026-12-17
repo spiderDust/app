@@ -44,9 +44,10 @@ final readonly class OmdbProvider implements MetadataProviderInterface
         $key = 'omdb.'.md5(implode('|', array_map(static fn (int|string $value): string => (string) $value, $params)));
 
         return $this->cache->get($key, function (ItemInterface $item) use ($params): ?TitleData {
-            $item->expiresAfter(3600);
+            $data = $this->fetchFromApi($params);
+            $item->expiresAfter(null === $data ? 0 : 3600);
 
-            return $this->fetchFromApi($params);
+            return $data;
         });
     }
 
