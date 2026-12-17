@@ -7,6 +7,7 @@ namespace App\Tests\Api;
 use ApiPlatform\Test\ApiTestCase;
 use App\Entity\Genre;
 use App\Entity\Title;
+use App\Entity\TitleCollection;
 use App\Enum\TitleType;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
@@ -25,6 +26,9 @@ class TitleTest extends ApiTestCase
         }
         foreach ($entityManager->getRepository(Genre::class)->findAll() as $genre) {
             $entityManager->remove($genre);
+        }
+        foreach ($entityManager->getRepository(TitleCollection::class)->findAll() as $collection) {
+            $entityManager->remove($collection);
         }
         $entityManager->flush();
     }
@@ -51,6 +55,7 @@ class TitleTest extends ApiTestCase
             'name' => 'Back to the Future',
             'imdbId' => 'tt0088763',
             'genres' => [['name' => 'Sci-Fi']],
+            'collection' => ['name' => 'Back to the Future Trilogy'],
         ]);
     }
 
@@ -78,8 +83,14 @@ class TitleTest extends ApiTestCase
             ->setSlug('sci-fi');
         $title->addGenre($genre);
 
+        $collection = new TitleCollection()
+            ->setName('Back to the Future Trilogy')
+            ->setSlug('back-to-the-future-trilogy');
+        $title->setCollection($collection);
+
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $entityManager->persist($genre);
+        $entityManager->persist($collection);
         $entityManager->persist($title);
         $entityManager->flush();
 

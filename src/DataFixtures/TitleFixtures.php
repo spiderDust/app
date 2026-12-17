@@ -6,6 +6,7 @@ namespace App\DataFixtures;
 
 use App\Entity\Genre;
 use App\Entity\Title;
+use App\Entity\TitleCollection;
 use App\Enum\TitleType;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
@@ -23,6 +24,11 @@ class TitleFixtures extends Fixture
             $manager->persist($genre);
         }
 
+        $futureCollection = $this->createCollection('Back to the Future Trilogy', 'back-to-the-future-trilogy');
+        $bladeRunnerCollection = $this->createCollection('Blade Runner', 'blade-runner-collection');
+        $manager->persist($futureCollection);
+        $manager->persist($bladeRunnerCollection);
+
         $manager->persist($this->createTitle(
             'Back to the Future',
             'back-to-the-future',
@@ -31,6 +37,7 @@ class TitleFixtures extends Fixture
             '10523',
             116,
             [$adventure, $sciFi],
+            $futureCollection,
         ));
         $manager->persist($this->createTitle(
             'Blade Runner',
@@ -40,6 +47,7 @@ class TitleFixtures extends Fixture
             '335',
             117,
             [$sciFi, $drama],
+            $bladeRunnerCollection,
         ));
         $manager->persist($this->createTitle(
             'The Thing',
@@ -61,6 +69,13 @@ class TitleFixtures extends Fixture
             ->setSlug($slug);
     }
 
+    private function createCollection(string $name, string $slug): TitleCollection
+    {
+        return new TitleCollection()
+            ->setName($name)
+            ->setSlug($slug);
+    }
+
     /** @param list<Genre> $genres */
     private function createTitle(
         string $name,
@@ -70,6 +85,7 @@ class TitleFixtures extends Fixture
         string $tmdbId,
         int $runtime,
         array $genres,
+        ?TitleCollection $collection = null,
     ): Title {
         $title = new Title()
             ->setType(TitleType::Movie)
@@ -80,7 +96,8 @@ class TitleFixtures extends Fixture
             ->setRuntime($runtime)
             ->setImdbId($imdbId)
             ->setTmdbId($tmdbId)
-            ->setExternalIds(['rt' => $tmdbId, 'letterboxd' => $slug]);
+            ->setExternalIds(['rt' => $tmdbId, 'letterboxd' => $slug])
+            ->setCollection($collection);
 
         foreach ($genres as $genre) {
             $title->addGenre($genre);
