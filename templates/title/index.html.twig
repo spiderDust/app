@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Movies · {{ app_name }}{% endblock %}
+
+{% block body %}
+    {% include 'components/_page-header.html.twig' with {
+        heading: 'Movies',
+        subtitle: titles|length ~ ' title' ~ (titles|length == 1 ? '' : 's')
+    } only %}
+
+    {% set featured = titles|first %}
+
+    {% if featured %}
+        {% include 'components/_movie-featured.html.twig' with {featured: featured} only %}
+
+        <h2 class="h4 mt-5 mb-3">All titles</h2>
+    {% endif %}
+
+    {% if titles is empty %}
+        <div class="card p-4 text-center">
+            <p class="mb-1">No titles yet.</p>
+            <p class="text-body-secondary mb-0">Import one with <code>php bin/console app:import:title tt0088763 --imdb</code>.</p>
+        </div>
+    {% else %}
+        <div class="movie-grid">
+            {% for title in titles %}
+                {% include 'components/_movie-card.html.twig' with {title: title} only %}
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

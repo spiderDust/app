@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use App\Cache\CacheKeys;
+use App\Entity\Title;
+use App\Repository\TitleRepository;
+use Psr\Cache\InvalidArgumentException;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\Cache;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\Cache\ItemInterface;
+
+final class TitleController extends AbstractController
+{
+    public function __construct(
+        private readonly TitleRepository $titles,
+        private readonly CacheInterface $cache,
+    ) {
+    }
+
+    /**
+     * @throws InvalidArgumentException
+     */
+    #[Route('/', name: 'app_home')]
+    #[Cache(maxage: 300, smaxage: 300, public: true)]
+    public function index(): Response
+    {
+        $titles = $this->cache->get(CacheKeys::TITLES, function (ItemInterface $item): array {
+            $item->expiresAfter(300);
+
+            return $this->titles->getTitles();
+        });
+
+        return $this->render('title/index.html.twig', [
+            'titles' => $titles,
+        ]);
+    }
+
+    #[Route('/title/{id}', name: 'app_title_show', requirements: ['id' => '\d+'])]
+    public function show(Title $title): Response
+    {
+        return $this->render('title/show.html.twig', [
+            'title' => $title,
+        ]);
+    }
+}

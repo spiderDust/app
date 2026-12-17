@@ -1,0 +1,59 @@
+@use "bootstrap/scss/config" as *;
+@use "bootstrap/scss/mixins/tokens" as *;
+
+$movie-featured-tokens: () !default;
+$movie-featured-tokens: defaults(
+    (
+        --movie-featured-radius: var(--radius-6),
+        --movie-featured-bg: var(--theme-bg-subtle, var(--bg-2)),
+    ),
+    $movie-featured-tokens
+);
+
+@layer custom {
+    .movie-featured {
+        @include tokens($movie-featured-tokens);
+
+        display: grid;
+        grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+        gap: var(--spacer-4);
+        align-items: start;
+        padding: var(--spacer-4);
+        border-radius: var(--movie-featured-radius);
+        background-color: var(--movie-featured-bg);
+
+        figure {
+            margin: 0;
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 2 / 3;
+            object-fit: cover;
+            border-radius: var(--radius-4);
+        }
+
+        h2 {
+            font-size: clamp(1.75rem, 4vw, 3rem);
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            margin: 0 0 var(--spacer-2);
+        }
+
+        p {
+            color: var(--fg-secondary, var(--fg-2));
+        }
+    }
+
+    @media (width < 768px) {
+        .movie-featured {
+            grid-template-columns: 1fr;
+        }
+
+        .movie-featured figure {
+            max-width: 14rem;
+        }
+    }
+}

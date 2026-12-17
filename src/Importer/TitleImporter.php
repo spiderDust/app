@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Importer;
 
+use App\Cache\CacheKeys;
 use App\Entity\Genre;
 use App\Entity\Title;
 use App\Enum\TitleType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\String\Slugger\SluggerInterface;
+use Symfony\Contracts\Cache\CacheInterface;
 
 final readonly class TitleImporter
 {
@@ -19,6 +21,7 @@ final readonly class TitleImporter
         private iterable $providers,
         private EntityManagerInterface $entityManager,
         private SluggerInterface $slugger,
+        private CacheInterface $cache,
     ) {
     }
 
@@ -55,7 +58,8 @@ final readonly class TitleImporter
             ->setReleaseDate($data->releaseDate)
             ->setRuntime($data->runtime)
             ->setPosterPath($data->posterPath)
-            ->setImdbId($data->imdbId);
+            ->setImdbId($data->imdbId)
+            ->setTmdbId($data->tmdbId);
 
         foreach ($data->genres as $genreName) {
             $genreSlug = $this->slugger->slug($genreName)->lower()->toString();
@@ -70,6 +74,7 @@ final readonly class TitleImporter
 
         $this->entityManager->persist($title);
         $this->entityManager->flush();
+        $this->cache->delete(CacheKeys::TITLES);
 
         return $title;
     }

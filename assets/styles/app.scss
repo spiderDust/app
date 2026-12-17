@@ -1,5 +1,6 @@
 @use "bootstrap/scss/bootstrap";
 
-body {
-    background-color: skyblue;
-}
+@use "base";
+@use "components/movie-grid";
+@use "components/movie-card";
+@use "components/movie-featured";

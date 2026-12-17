@@ -1,0 +1,5 @@
+<div class="d-flex flex-wrap gap-1">
+    {% for item in items %}
+        <span class="badge badge-subtle{{ highlight|default(false) ? ' theme-primary' : '' }}">{{ item }}</span>
+    {% endfor %}
+</div>

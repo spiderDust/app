@@ -1,0 +1,22 @@
+<article class="movie-card">
+    <figure class="movie-card-media">
+        <a class="movie-card-poster" href="{{ path('app_title_show', {id: title.id}) }}" aria-label="Open {{ title.name }}">
+            <picture>
+                <img src="{{ title.posterPath }}" alt="Poster for {{ title.name }}" loading="lazy" width="380" height="570">
+            </picture>
+        </a>
+
+        <figcaption class="movie-card-caption">
+            <h3 class="movie-card-title">
+                <a href="{{ path('app_title_show', {id: title.id}) }}">{{ title.name }}</a>
+            </h3>
+            <p class="movie-card-meta">
+                {% if title.year %}{{ title.year }}{% else %}Unknown year{% endif %}
+                {% if title.runtime %} · {{ title.runtime }} min{% endif %}
+            </p>
+            {% if title.collection %}
+                <p class="movie-card-meta">{{ title.collection }}</p>
+            {% endif %}
+        </figcaption>
+    </figure>
+</article>

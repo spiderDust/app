@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title.name }} · {{ app_name }}{% endblock %}
+
+{% block body %}
+    <a class="btn-solid" href="{{ path('app_home') }}">All titles</a>
+
+    <h1 class="h2 mt-3 mb-1">{{ title.name }}</h1>
+    <p class="text-body-secondary mb-4">
+        {% if title.releaseDate %}{{ title.releaseDate|date('Y-m-d') }}{% else %}Unknown release date{% endif %}
+        {% if title.runtime %} · {{ title.runtime }} min{% endif %}
+        {% if title.collection %} · {{ title.collection.name }}{% endif %}
+    </p>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h5">Overview</h2>
+                    <p>{{ title.overview ?: 'No overview yet.' }}</p>
+
+                    {% include 'components/_detail-list.html.twig' with {
+                        items: [
+                            {label: 'Original name', value: title.originalName ?: title.name},
+                            {label: 'Type', value: title.type ? title.type.name : 'Unknown'},
+                            {label: 'Added', value: title.createdAt ? title.createdAt|date('Y-m-d') : 'Unknown'}
+                        ]
+                    } only %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h5">Genres</h2>
+                    {% include 'components/_badge-list.html.twig' with {
+                        items: title.genres|map(genre => genre.name)
+                    } only %}
+
+                    <h2 class="h5 mt-4">External IDs</h2>
+                    <ul class="list-unstyled mb-0">
+                        {% if title.imdbId %}
+                            <li>IMDb: <a href="https://www.imdb.com/title/{{ title.imdbId }}/" rel="noopener">{{ title.imdbId }}</a></li>
+                        {% endif %}
+                        {% if title.tmdbId %}
+                            <li>TMDB: {{ title.tmdbId }}</li>
+                        {% endif %}
+                        {% if not title.imdbId and not title.tmdbId %}
+                            <li class="text-body-secondary">None yet.</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
