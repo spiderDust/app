@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../schema.json
+http_client:
+    scoped_clients:
+        omdb:
+            base_uri: 'https://www.omdbapi.com/'
+            query:
+                apikey: '%env(OMDB_API_KEY)%'
