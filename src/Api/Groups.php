@@ -14,11 +14,16 @@ final class Groups
         self::GENRE_READ,
         self::TIMESTAMP_READ,
         self::SOFT_DELETE_READ,
+        self::COLLECTION_READ,
     ];
 
     // Genre
     public const string GENRE_READ = 'genre:read';
     public const string GENRE_WRITE = 'genre:write';
+
+    // TitleCollection
+    public const string COLLECTION_READ = 'collection:read';
+    public const string COLLECTION_WRITE = 'collection:write';
 
     // TimestampableTrait
     public const string TIMESTAMP_READ = 'timestamp:read';

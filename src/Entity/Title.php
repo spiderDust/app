@@ -106,6 +106,10 @@ class Title
     #[ORM\ManyToMany(targetEntity: Genre::class, inversedBy: 'titles')]
     private Collection $genres;
 
+    #[Groups([ApiGroups::TITLE_READ, ApiGroups::TITLE_WRITE])]
+    #[ORM\ManyToOne(inversedBy: 'titles')]
+    private ?TitleCollection $collection = null;
+
     public function __construct()
     {
         $this->genres = new ArrayCollection();
@@ -316,6 +320,18 @@ class Title
     public function removeGenre(Genre $genre): static
     {
         $this->genres->removeElement($genre);
+
+        return $this;
+    }
+
+    public function getCollection(): ?TitleCollection
+    {
+        return $this->collection;
+    }
+
+    public function setCollection(?TitleCollection $collection): static
+    {
+        $this->collection = $collection;
 
         return $this;
     }
