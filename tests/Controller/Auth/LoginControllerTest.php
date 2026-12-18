@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller\Auth;
 
-use App\Entity\ResetPasswordRequest;
 use App\Entity\User;
+use App\Tests\Support\CleansDatabase;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -14,6 +14,8 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 #[Group('database')]
 class LoginControllerTest extends WebTestCase
 {
+    use CleansDatabase;
+
     private KernelBrowser $client;
 
     protected function setUp(): void
@@ -23,15 +25,7 @@ class LoginControllerTest extends WebTestCase
         $em = $container->get('doctrine.orm.entity_manager');
         $userRepository = $em->getRepository(User::class);
 
-        // Remove any existing users from the test database
-        foreach ($em->getRepository(ResetPasswordRequest::class)->findAll() as $request) {
-            $em->remove($request);
-        }
-        foreach ($userRepository->findAll() as $user) {
-            $em->remove($user);
-        }
-
-        $em->flush();
+        $this->clearDatabase($em);
 
         // Create a User fixture
         /** @var UserPasswordHasherInterface $passwordHasher */

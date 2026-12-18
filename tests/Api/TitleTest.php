@@ -9,28 +9,22 @@ use App\Entity\Genre;
 use App\Entity\Title;
 use App\Entity\TitleCollection;
 use App\Enum\TitleType;
+use App\Tests\Support\CleansDatabase;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('database')]
 class TitleTest extends ApiTestCase
 {
+    use CleansDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
         self::bootKernel();
 
         $entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        foreach ($entityManager->getRepository(Title::class)->findAll() as $title) {
-            $entityManager->remove($title);
-        }
-        foreach ($entityManager->getRepository(Genre::class)->findAll() as $genre) {
-            $entityManager->remove($genre);
-        }
-        foreach ($entityManager->getRepository(TitleCollection::class)->findAll() as $collection) {
-            $entityManager->remove($collection);
-        }
-        $entityManager->flush();
+        $this->clearDatabase($entityManager);
     }
 
     public function testGetCollectionReturnsSeededTitle(): void

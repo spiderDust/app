@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller\Auth;
 
-use App\Entity\ResetPasswordRequest;
 use App\Repository\UserRepository;
+use App\Tests\Support\CleansDatabase;
 use Doctrine\ORM\EntityManager;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -14,6 +14,8 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 #[Group('database')]
 class RegistrationControllerTest extends WebTestCase
 {
+    use CleansDatabase;
+
     private KernelBrowser $client;
     private UserRepository $userRepository;
 
@@ -28,14 +30,7 @@ class RegistrationControllerTest extends WebTestCase
         $em = $container->get('doctrine')->getManager();
         $this->userRepository = $container->get(UserRepository::class);
 
-        foreach ($em->getRepository(ResetPasswordRequest::class)->findAll() as $request) {
-            $em->remove($request);
-        }
-        foreach ($this->userRepository->findAll() as $user) {
-            $em->remove($user);
-        }
-
-        $em->flush();
+        $this->clearDatabase($em);
     }
 
     public function testRegister(): void

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller\Auth;
 
-use App\Entity\ResetPasswordRequest;
 use App\Entity\User;
 use App\Repository\UserRepository;
+use App\Tests\Support\CleansDatabase;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -17,6 +17,8 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 #[Group('database')]
 class ResetPasswordControllerTest extends WebTestCase
 {
+    use CleansDatabase;
+
     private KernelBrowser $client;
     private EntityManagerInterface $em;
     private UserRepository $userRepository;
@@ -34,14 +36,7 @@ class ResetPasswordControllerTest extends WebTestCase
 
         $this->userRepository = $container->get(UserRepository::class);
 
-        foreach ($this->em->getRepository(ResetPasswordRequest::class)->findAll() as $request) {
-            $this->em->remove($request);
-        }
-        foreach ($this->userRepository->findAll() as $user) {
-            $this->em->remove($user);
-        }
-
-        $this->em->flush();
+        $this->clearDatabase($this->em);
     }
 
     public function testResetPasswordController(): void

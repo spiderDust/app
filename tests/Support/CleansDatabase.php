@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Support;
+
+use App\Entity\Bookmark;
+use App\Entity\Comment;
+use App\Entity\Genre;
+use App\Entity\ResetPasswordRequest;
+use App\Entity\Title;
+use App\Entity\TitleCollection;
+use App\Entity\User;
+use App\Entity\UserList;
+use App\Entity\WatchedTitle;
+use Doctrine\ORM\EntityManagerInterface;
+
+trait CleansDatabase
+{
+    protected function clearDatabase(EntityManagerInterface $em): void
+    {
+        foreach ([
+            Comment::class,
+            Bookmark::class,
+            WatchedTitle::class,
+            UserList::class,
+            ResetPasswordRequest::class,
+            User::class,
+            Title::class,
+            Genre::class,
+            TitleCollection::class,
+        ] as $class) {
+            foreach ($em->getRepository($class)->findAll() as $entity) {
+                $em->remove($entity);
+            }
+        }
+
+        $em->flush();
+    }
+}

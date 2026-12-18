@@ -8,6 +8,7 @@ use App\Cache\CacheKeys;
 use App\Entity\Genre;
 use App\Entity\Title;
 use App\Enum\TitleType;
+use App\Tests\Support\CleansDatabase;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -16,10 +17,12 @@ use Symfony\Contracts\Cache\CacheInterface;
 #[Group('database')]
 class TitleControllerTest extends WebTestCase
 {
+    use CleansDatabase;
+
     public function testHomeListsTitles(): void
     {
         $client = static::createClient();
-        $this->clearDatabase();
+        $this->resetTitles();
         $title = $this->createTitle();
 
         $client->request('GET', '/');
@@ -34,7 +37,7 @@ class TitleControllerTest extends WebTestCase
     public function testDetailPageShowsTitle(): void
     {
         $client = static::createClient();
-        $this->clearDatabase();
+        $this->resetTitles();
         $title = $this->createTitle();
 
         $client->request('GET', '/title/'.$title->getId());
@@ -45,16 +48,10 @@ class TitleControllerTest extends WebTestCase
         self::assertSelectorTextContains('body', 'tt0088763');
     }
 
-    private function clearDatabase(): void
+    private function resetTitles(): void
     {
         $entityManager = $this->entityManager();
-        foreach ($entityManager->getRepository(Title::class)->findAll() as $title) {
-            $entityManager->remove($title);
-        }
-        foreach ($entityManager->getRepository(Genre::class)->findAll() as $genre) {
-            $entityManager->remove($genre);
-        }
-        $entityManager->flush();
+        $this->clearDatabase($entityManager);
         static::getContainer()->get(CacheInterface::class)->delete(CacheKeys::TITLES);
     }
 
