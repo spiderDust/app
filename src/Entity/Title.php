@@ -110,9 +110,37 @@ class Title
     #[ORM\ManyToOne(inversedBy: 'titles')]
     private ?TitleCollection $collection = null;
 
+    /**
+     * @var Collection<int, WatchedTitle>
+     */
+    #[ORM\OneToMany(targetEntity: WatchedTitle::class, mappedBy: 'title')]
+    private Collection $watchedTitles;
+
+    /**
+     * @var Collection<int, Bookmark>
+     */
+    #[ORM\OneToMany(targetEntity: Bookmark::class, mappedBy: 'title')]
+    private Collection $bookmarks;
+
+    /**
+     * @var Collection<int, UserList>
+     */
+    #[ORM\ManyToMany(targetEntity: UserList::class, mappedBy: 'titles')]
+    private Collection $userLists;
+
+    /**
+     * @var Collection<int, Comment>
+     */
+    #[ORM\OneToMany(targetEntity: Comment::class, mappedBy: 'title')]
+    private Collection $comments;
+
     public function __construct()
     {
         $this->genres = new ArrayCollection();
+        $this->watchedTitles = new ArrayCollection();
+        $this->bookmarks = new ArrayCollection();
+        $this->userLists = new ArrayCollection();
+        $this->comments = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -332,6 +360,123 @@ class Title
     public function setCollection(?TitleCollection $collection): static
     {
         $this->collection = $collection;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, WatchedTitle>
+     */
+    public function getWatchedTitles(): Collection
+    {
+        return $this->watchedTitles;
+    }
+
+    public function addWatchedTitle(WatchedTitle $watchedTitle): static
+    {
+        if (!$this->watchedTitles->contains($watchedTitle)) {
+            $this->watchedTitles->add($watchedTitle);
+            $watchedTitle->setTitle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeWatchedTitle(WatchedTitle $watchedTitle): static
+    {
+        if ($this->watchedTitles->removeElement($watchedTitle)) {
+            // set the owning side to null (unless already changed)
+            if ($watchedTitle->getTitle() === $this) {
+                $watchedTitle->setTitle(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Bookmark>
+     */
+    public function getBookmarks(): Collection
+    {
+        return $this->bookmarks;
+    }
+
+    public function addBookmark(Bookmark $bookmark): static
+    {
+        if (!$this->bookmarks->contains($bookmark)) {
+            $this->bookmarks->add($bookmark);
+            $bookmark->setTitle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeBookmark(Bookmark $bookmark): static
+    {
+        if ($this->bookmarks->removeElement($bookmark)) {
+            // set the owning side to null (unless already changed)
+            if ($bookmark->getTitle() === $this) {
+                $bookmark->setTitle(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, UserList>
+     */
+    public function getUserLists(): Collection
+    {
+        return $this->userLists;
+    }
+
+    public function addUserList(UserList $userList): static
+    {
+        if (!$this->userLists->contains($userList)) {
+            $this->userLists->add($userList);
+            $userList->addTitle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeUserList(UserList $userList): static
+    {
+        if ($this->userLists->removeElement($userList)) {
+            $userList->removeTitle($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Comment>
+     */
+    public function getComments(): Collection
+    {
+        return $this->comments;
+    }
+
+    public function addComment(Comment $comment): static
+    {
+        if (!$this->comments->contains($comment)) {
+            $this->comments->add($comment);
+            $comment->setTitle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeComment(Comment $comment): static
+    {
+        if ($this->comments->removeElement($comment)) {
+            // set the owning side to null (unless already changed)
+            if ($comment->getTitle() === $this) {
+                $comment->setTitle(null);
+            }
+        }
 
         return $this;
     }

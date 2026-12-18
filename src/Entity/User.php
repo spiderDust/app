@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -39,6 +41,38 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 64, nullable: true)]
     private ?string $apiToken = null;
+
+    /**
+     * @var Collection<int, WatchedTitle>
+     */
+    #[ORM\OneToMany(targetEntity: WatchedTitle::class, mappedBy: 'owner')]
+    private Collection $watchedTitles;
+
+    /**
+     * @var Collection<int, Bookmark>
+     */
+    #[ORM\OneToMany(targetEntity: Bookmark::class, mappedBy: 'owner')]
+    private Collection $bookmarks;
+
+    /**
+     * @var Collection<int, UserList>
+     */
+    #[ORM\OneToMany(targetEntity: UserList::class, mappedBy: 'owner')]
+    private Collection $userLists;
+
+    /**
+     * @var Collection<int, Comment>
+     */
+    #[ORM\OneToMany(targetEntity: Comment::class, mappedBy: 'owner')]
+    private Collection $comments;
+
+    public function __construct()
+    {
+        $this->watchedTitles = new ArrayCollection();
+        $this->bookmarks = new ArrayCollection();
+        $this->userLists = new ArrayCollection();
+        $this->comments = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -127,6 +161,126 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setApiToken(?string $apiToken): static
     {
         $this->apiToken = $apiToken;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, WatchedTitle>
+     */
+    public function getWatchedTitles(): Collection
+    {
+        return $this->watchedTitles;
+    }
+
+    public function addWatchedTitle(WatchedTitle $watchedTitle): static
+    {
+        if (!$this->watchedTitles->contains($watchedTitle)) {
+            $this->watchedTitles->add($watchedTitle);
+            $watchedTitle->setOwner($this);
+        }
+
+        return $this;
+    }
+
+    public function removeWatchedTitle(WatchedTitle $watchedTitle): static
+    {
+        if ($this->watchedTitles->removeElement($watchedTitle)) {
+            // set the owning side to null (unless already changed)
+            if ($watchedTitle->getOwner() === $this) {
+                $watchedTitle->setOwner(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Bookmark>
+     */
+    public function getBookmarks(): Collection
+    {
+        return $this->bookmarks;
+    }
+
+    public function addBookmark(Bookmark $bookmark): static
+    {
+        if (!$this->bookmarks->contains($bookmark)) {
+            $this->bookmarks->add($bookmark);
+            $bookmark->setOwner($this);
+        }
+
+        return $this;
+    }
+
+    public function removeBookmark(Bookmark $bookmark): static
+    {
+        if ($this->bookmarks->removeElement($bookmark)) {
+            // set the owning side to null (unless already changed)
+            if ($bookmark->getOwner() === $this) {
+                $bookmark->setOwner(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, UserList>
+     */
+    public function getUserLists(): Collection
+    {
+        return $this->userLists;
+    }
+
+    public function addUserList(UserList $userList): static
+    {
+        if (!$this->userLists->contains($userList)) {
+            $this->userLists->add($userList);
+            $userList->setOwner($this);
+        }
+
+        return $this;
+    }
+
+    public function removeUserList(UserList $userList): static
+    {
+        if ($this->userLists->removeElement($userList)) {
+            // set the owning side to null (unless already changed)
+            if ($userList->getOwner() === $this) {
+                $userList->setOwner(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Comment>
+     */
+    public function getComments(): Collection
+    {
+        return $this->comments;
+    }
+
+    public function addComment(Comment $comment): static
+    {
+        if (!$this->comments->contains($comment)) {
+            $this->comments->add($comment);
+            $comment->setOwner($this);
+        }
+
+        return $this;
+    }
+
+    public function removeComment(Comment $comment): static
+    {
+        if ($this->comments->removeElement($comment)) {
+            // set the owning side to null (unless already changed)
+            if ($comment->getOwner() === $this) {
+                $comment->setOwner(null);
+            }
+        }
 
         return $this;
     }
