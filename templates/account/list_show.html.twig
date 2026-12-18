@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ list.name }} · {{ app_name }}{% endblock %}
+
+{% block body %}
+    <a class="btn-solid" href="{{ path('app_account') }}">My account</a>
+    <h1 class="h2 mt-3 mb-4">{{ list.name }}</h1>
+
+    {% if list.titles is empty %}
+        <p class="text-body-secondary">This list is empty.</p>
+    {% else %}
+        <ul class="list-unstyled">
+            {% for title in list.titles %}
+                <li class="py-2 border-bottom">
+                    <a href="{{ path('app_title_show', {id: title.id}) }}">{{ title.name }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

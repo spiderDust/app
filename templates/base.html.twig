@@ -29,6 +29,7 @@
                 <nav aria-label="Account" class="d-flex align-items-center gap-3 small">
                     {% if app.user %}
                         <span class="text-body-secondary">{{ app.user.userIdentifier }}</span>
+                        <a class="link-body-emphasis" href="{{ path('app_account') }}">My account</a>
                         <a class="link-body-emphasis" href="{{ path('app_logout') }}">Sign out</a>
                     {% else %}
                         <a class="link-body-emphasis" href="{{ path('app_login') }}">Sign in</a>

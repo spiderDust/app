@@ -5,6 +5,20 @@
 {% block body %}
     <a class="btn-solid" href="{{ path('app_home') }}">All titles</a>
 
+    {% if app.user %}
+        <div class="d-flex flex-wrap gap-2 my-3">
+            <form method="post" action="{{ path('app_account_watched_toggle', {id: title.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('account') }}">
+                <button class="btn-outline" type="submit">Toggle watch list</button>
+            </form>
+            <form method="post" action="{{ path('app_account_bookmark_toggle', {id: title.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('account') }}">
+                <button class="btn-outline" type="submit">Toggle bookmark</button>
+            </form>
+            <a class="btn-outline" href="{{ path('app_account_comment_new', {id: title.id}) }}">Add comment</a>
+        </div>
+    {% endif %}
+
     <h1 class="h2 mt-3 mb-1">{{ title.name }}</h1>
     <p class="text-body-secondary mb-4">
         {% if title.releaseDate %}{{ title.releaseDate|date('Y-m-d') }}{% else %}Unknown release date{% endif %}

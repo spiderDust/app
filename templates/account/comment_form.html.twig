@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Comment on {{ title.name }} · {{ app_name }}{% endblock %}
+
+{% block body %}
+    <h1 class="h2 mb-1">{{ title.name }}</h1>
+    <p class="text-body-secondary mb-4">Add a comment.</p>
+
+    {{ form_start(form) }}
+    {{ form_row(form.body) }}
+    <button class="btn-solid theme-primary" type="submit">Post comment</button>
+    {{ form_end(form) }}
+{% endblock %}
