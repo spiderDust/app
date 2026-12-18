@@ -16,11 +16,11 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ApiResource(
-    openapi: new OpenApiOperation(tags: ['Collection']),
     operations: [
         new GetCollection(normalizationContext: ['groups' => [ApiGroups::COLLECTION_READ]]),
         new Get(normalizationContext: ['groups' => [ApiGroups::COLLECTION_READ]]),
     ],
+    openapi: new OpenApiOperation(tags: ['Collection']),
 )]
 #[ORM\Entity(repositoryClass: TitleCollectionRepository::class)]
 class TitleCollection
