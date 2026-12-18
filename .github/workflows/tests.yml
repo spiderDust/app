@@ -51,6 +51,16 @@ jobs:
             - name: "Install dependencies"
               run: composer install --ansi --no-interaction --no-progress
 
+            - name: "Set up Node"
+              uses: actions/setup-node@v4
+              with:
+                  node-version: '22'
+
+            - name: "Build assets"
+              run: |
+                  npm ci
+                  npm run build
+
             - name: "Prepare PostgreSQL databases"
               run: |
                   php bin/console doctrine:database:create --env=test --if-not-exists
@@ -87,6 +97,16 @@ jobs:
 
             - name: "Install dependencies"
               run: composer install --ansi --no-interaction --no-progress
+
+            - name: "Set up Node"
+              uses: actions/setup-node@v4
+              with:
+                  node-version: '22'
+
+            - name: "Build assets"
+              run: |
+                  npm ci
+                  npm run build
 
             - name: "Run tests without database"
               run: vendor/bin/phpunit --exclude-group database
