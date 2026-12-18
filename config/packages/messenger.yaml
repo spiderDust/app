@@ -16,4 +16,9 @@ messenger:
         Symfony\Component\Notifier\Message\SmsMessage: async
 
         # Route your messages to the transports
-        # 'App\Message\YourMessage': async
+        App\Message\ImportTitle: async
+
+when@test:
+    messenger:
+        transports:
+            async: 'in-memory://'

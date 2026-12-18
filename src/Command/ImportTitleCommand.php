@@ -6,20 +6,24 @@ namespace App\Command;
 
 use App\Importer\MetadataQuery;
 use App\Importer\TitleImporter;
+use App\Message\ImportTitle;
 use Symfony\Component\Console\Attribute\Argument;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 #[AsCommand(
     name: 'app:import:title',
-    description: 'Import a title from a metadata provider',
+    description: 'Queue a title import from a metadata provider',
 )]
 final readonly class ImportTitleCommand
 {
-    public function __construct(private TitleImporter $importer)
-    {
+    public function __construct(
+        private MessageBusInterface $bus,
+        private TitleImporter $importer,
+    ) {
     }
 
     public function __invoke(
@@ -32,20 +36,27 @@ final readonly class ImportTitleCommand
         ?int $year = null,
         #[Option('Treat the identifier as an IMDb ID')]
         bool $imdb = false,
+        #[Option('Import in the current process instead of queueing')]
+        bool $sync = false,
     ): int {
         $query = $imdb
             ? new MetadataQuery(imdbId: $identifier)
             : new MetadataQuery(name: $identifier, year: $year);
 
-        $title = $this->importer->import($query, $provider);
+        if ($sync) {
+            $title = $this->importer->import($query, $provider);
+            if (null === $title) {
+                $io->error(\sprintf('No title found for "%s".', $identifier));
 
-        if (null === $title) {
-            $io->error(\sprintf('No title found for "%s".', $identifier));
+                return Command::FAILURE;
+            }
+            $io->success(\sprintf('Imported "%s" (%s).', $title->getName(), $title->getSlug()));
 
-            return Command::FAILURE;
+            return Command::SUCCESS;
         }
 
-        $io->success(\sprintf('Imported "%s" (%s).', $title->getName(), $title->getSlug()));
+        $this->bus->dispatch(new ImportTitle($identifier, $provider, $year, $imdb));
+        $io->success(\sprintf('Queued import for "%s".', $identifier));
 
         return Command::SUCCESS;
     }

@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\MessageHandler;
+
+use App\Importer\MetadataQuery;
+use App\Importer\TitleImporter;
+use App\Message\ImportTitle;
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+
+#[AsMessageHandler]
+final readonly class ImportTitleHandler
+{
+    public function __construct(private TitleImporter $importer)
+    {
+    }
+
+    public function __invoke(ImportTitle $message): void
+    {
+        $query = $message->imdb
+            ? new MetadataQuery(imdbId: $message->identifier)
+            : new MetadataQuery(name: $message->identifier, year: $message->year);
+
+        $this->importer->import($query, $message->provider);
+    }
+}
