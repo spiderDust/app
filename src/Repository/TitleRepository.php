@@ -31,9 +31,9 @@ class TitleRepository extends ServiceEntityRepository
             ->leftJoin('t.collection', 'c')
             ->leftJoin('t.genres', 'g')
             ->where('t.deletedAt IS NULL')
-            ->orderBy('t.releaseDate', 'DESC')
-            ->addOrderBy('t.id', 'ASC')
-            ->addOrderBy('g.name', 'ASC')
+            ->orderBy('t.releaseDate', \SortDirection::Descending)
+            ->addOrderBy('t.id', \SortDirection::Ascending)
+            ->addOrderBy('g.name', \SortDirection::Ascending)
             ->getQuery()
             ->getResult();
 
