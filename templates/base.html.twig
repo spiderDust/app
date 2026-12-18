@@ -26,6 +26,15 @@
                 <nav aria-label="Main">
                     <a class="link-body-emphasis text-decoration-none fw-semibold" href="{{ path('app_home') }}">{{ app_name }}</a>
                 </nav>
+                <nav aria-label="Account" class="d-flex align-items-center gap-3 small">
+                    {% if app.user %}
+                        <span class="text-body-secondary">{{ app.user.userIdentifier }}</span>
+                        <a class="link-body-emphasis" href="{{ path('app_logout') }}">Sign out</a>
+                    {% else %}
+                        <a class="link-body-emphasis" href="{{ path('app_login') }}">Sign in</a>
+                        <a class="btn-solid theme-primary" href="{{ path('app_register') }}">Register</a>
+                    {% endif %}
+                </nav>
             </div>
         </header>
 
