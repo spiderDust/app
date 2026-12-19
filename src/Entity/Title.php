@@ -140,6 +140,18 @@ class Title
     #[ORM\OneToMany(targetEntity: TitleTranslation::class, mappedBy: 'title')]
     private Collection $titleTranslations;
 
+    /**
+     * @var Collection<int, Season>
+     */
+    #[ORM\OneToMany(targetEntity: Season::class, mappedBy: 'title')]
+    private Collection $seasons;
+
+    /**
+     * @var Collection<int, TitleVideo>
+     */
+    #[ORM\OneToMany(targetEntity: TitleVideo::class, mappedBy: 'title')]
+    private Collection $titleVideos;
+
     public function __construct()
     {
         $this->genres = new ArrayCollection();
@@ -148,6 +160,8 @@ class Title
         $this->userLists = new ArrayCollection();
         $this->comments = new ArrayCollection();
         $this->titleTranslations = new ArrayCollection();
+        $this->seasons = new ArrayCollection();
+        $this->titleVideos = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -512,6 +526,66 @@ class Title
             // set the owning side to null (unless already changed)
             if ($titleTranslation->getTitle() === $this) {
                 $titleTranslation->setTitle(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Season>
+     */
+    public function getSeasons(): Collection
+    {
+        return $this->seasons;
+    }
+
+    public function addSeason(Season $season): static
+    {
+        if (!$this->seasons->contains($season)) {
+            $this->seasons->add($season);
+            $season->setTitle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSeason(Season $season): static
+    {
+        if ($this->seasons->removeElement($season)) {
+            // set the owning side to null (unless already changed)
+            if ($season->getTitle() === $this) {
+                $season->setTitle(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, TitleVideo>
+     */
+    public function getTitleVideos(): Collection
+    {
+        return $this->titleVideos;
+    }
+
+    public function addTitleVideo(TitleVideo $titleVideo): static
+    {
+        if (!$this->titleVideos->contains($titleVideo)) {
+            $this->titleVideos->add($titleVideo);
+            $titleVideo->setTitle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeTitleVideo(TitleVideo $titleVideo): static
+    {
+        if ($this->titleVideos->removeElement($titleVideo)) {
+            // set the owning side to null (unless already changed)
+            if ($titleVideo->getTitle() === $this) {
+                $titleVideo->setTitle(null);
             }
         }
 

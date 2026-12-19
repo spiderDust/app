@@ -25,6 +25,11 @@ final class Groups
     public const string COLLECTION_READ = 'collection:read';
     public const string COLLECTION_WRITE = 'collection:write';
 
+    // Season and Episode
+    public const string SEASON_READ = 'season:read';
+    public const string EPISODE_READ = 'episode:read';
+    public const string VIDEO_READ = 'video:read';
+
     // TimestampableTrait
     public const string TIMESTAMP_READ = 'timestamp:read';
 

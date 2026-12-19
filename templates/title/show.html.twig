@@ -64,8 +64,46 @@
                             <li class="text-body-secondary">{{ 'None yet.'|trans }}</li>
                         {% endif %}
                     </ul>
+
+                    {% if title.titleVideos is not empty %}
+                        <h2 class="h5 mt-4">{{ 'Videos'|trans }}</h2>
+                        <ul class="list-unstyled mb-0">
+                            {% for video in title.titleVideos %}
+                                <li class="py-1">
+                                    <a href="{{ video.url }}" rel="noopener">{{ video.name }}</a>
+                                    <span class="text-body-secondary small">{{ video.type }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
                 </div>
             </div>
         </div>
     </div>
+
+    {% if title.seasons is not empty %}
+        <section class="mt-5">
+            <h2 class="h4 mb-3">{{ 'Seasons'|trans }}</h2>
+            {% for season in title.seasons %}
+                <article class="card mb-3">
+                    <div class="card-body">
+                        <h3 class="h5">{{ season.name }}</h3>
+                        <p class="text-body-secondary small mb-2">
+                            {{ 'Season'|trans }} {{ season.seasonNumber }}
+                            {% if season.airDate %} · {{ season.airDate|date('Y-m-d') }}{% endif %}
+                        </p>
+                        {% if season.overview %}<p>{{ season.overview }}</p>{% endif %}
+                        <ul class="list-unstyled mb-0">
+                            {% for episode in season.episodes %}
+                                <li class="py-1 border-bottom">
+                                    {{ episode.episodeNumber }}. {{ episode.name }}
+                                    {% if episode.airDate %}<span class="text-body-secondary small">{{ episode.airDate|date('Y-m-d') }}</span>{% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </article>
+            {% endfor %}
+        </section>
+    {% endif %}
 {% endblock %}

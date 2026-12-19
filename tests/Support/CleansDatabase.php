@@ -6,11 +6,14 @@ namespace App\Tests\Support;
 
 use App\Entity\Bookmark;
 use App\Entity\Comment;
+use App\Entity\Episode;
 use App\Entity\Genre;
 use App\Entity\ResetPasswordRequest;
+use App\Entity\Season;
 use App\Entity\Title;
 use App\Entity\TitleCollection;
 use App\Entity\TitleTranslation;
+use App\Entity\TitleVideo;
 use App\Entity\User;
 use App\Entity\UserList;
 use App\Entity\WatchedTitle;
@@ -27,6 +30,9 @@ trait CleansDatabase
             UserList::class,
             ResetPasswordRequest::class,
             User::class,
+            TitleVideo::class,
+            Episode::class,
+            Season::class,
             TitleTranslation::class,
             Title::class,
             Genre::class,
