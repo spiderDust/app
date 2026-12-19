@@ -10,6 +10,7 @@ use App\Entity\Genre;
 use App\Entity\ResetPasswordRequest;
 use App\Entity\Title;
 use App\Entity\TitleCollection;
+use App\Entity\TitleTranslation;
 use App\Entity\User;
 use App\Entity\UserList;
 use App\Entity\WatchedTitle;
@@ -26,6 +27,7 @@ trait CleansDatabase
             UserList::class,
             ResetPasswordRequest::class,
             User::class,
+            TitleTranslation::class,
             Title::class,
             Genre::class,
             TitleCollection::class,

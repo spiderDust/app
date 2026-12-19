@@ -9,6 +9,7 @@ use App\Entity\Title;
 use App\Repository\TitleRepository;
 use Psr\Cache\InvalidArgumentException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\Routing\Attribute\Route;
@@ -28,12 +29,13 @@ final class TitleController extends AbstractController
      */
     #[Route('/', name: 'app_home')]
     #[Cache(maxage: 300, smaxage: 300, public: true)]
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $titles = $this->cache->get(CacheKeys::TITLES, function (ItemInterface $item): array {
+        $locale = $request->getLocale();
+        $titles = $this->cache->get(CacheKeys::titleList($locale), function (ItemInterface $item) use ($locale): array {
             $item->expiresAfter(300);
 
-            return $this->titles->getTitles();
+            return $this->titles->getTitles($locale);
         });
 
         return $this->render('title/index.html.twig', [

@@ -52,7 +52,10 @@ class TitleControllerTest extends WebTestCase
     {
         $entityManager = $this->entityManager();
         $this->clearDatabase($entityManager);
-        static::getContainer()->get(CacheInterface::class)->delete(CacheKeys::TITLES);
+        $cache = static::getContainer()->get(CacheInterface::class);
+        foreach (CacheKeys::LOCALES as $locale) {
+            $cache->delete(CacheKeys::titleList($locale));
+        }
     }
 
     private function createTitle(): Title

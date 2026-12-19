@@ -7,6 +7,7 @@ namespace App\Importer;
 use App\Cache\CacheKeys;
 use App\Entity\Genre;
 use App\Entity\Title;
+use App\Entity\TitleTranslation;
 use App\Enum\TitleType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -47,19 +48,40 @@ final readonly class TitleImporter
     private function persist(TitleData $data): Title
     {
         $title = $this->findExisting($data) ?? new Title();
-        $slug = $this->slugger->slug($data->name)->lower()->toString();
+        $slug = $this->slugger->slug((string) ($title->getName() ?? $data->name))->lower()->toString();
+        $locale = $data->locale ?? 'en';
 
         $title
             ->setType(TitleType::Movie)
-            ->setName($data->name)
             ->setSlug($slug)
-            ->setOriginalName($data->name)
-            ->setOverview($data->overview)
+            ->setOriginalName($data->originalName ?? $data->name)
             ->setReleaseDate($data->releaseDate)
             ->setRuntime($data->runtime)
             ->setPosterPath($data->posterPath)
+            ->setBackdropPath($data->backdropPath)
             ->setImdbId($data->imdbId)
             ->setTmdbId($data->tmdbId);
+
+        if ('en' === $locale || null === $title->getName()) {
+            $title->setName($data->name)->setOverview($data->overview);
+        }
+
+        if ('en' !== $locale) {
+            $translation = null;
+            foreach ($title->getTitleTranslations() as $existing) {
+                if ($existing->getLocale() === $locale) {
+                    $translation = $existing;
+                    break;
+                }
+            }
+            if (null === $translation) {
+                $translation = new TitleTranslation()
+                    ->setTitle($title)
+                    ->setLocale($locale);
+                $this->entityManager->persist($translation);
+            }
+            $translation->setName($data->name)->setOverview($data->overview);
+        }
 
         foreach ($data->genres as $genreName) {
             $genreSlug = $this->slugger->slug($genreName)->lower()->toString();
@@ -74,7 +96,9 @@ final readonly class TitleImporter
 
         $this->entityManager->persist($title);
         $this->entityManager->flush();
-        $this->cache->delete(CacheKeys::TITLES);
+        foreach (CacheKeys::LOCALES as $supportedLocale) {
+            $this->cache->delete(CacheKeys::titleList($supportedLocale));
+        }
 
         return $title;
     }

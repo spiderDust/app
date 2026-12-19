@@ -134,6 +134,12 @@ class Title
     #[ORM\OneToMany(targetEntity: Comment::class, mappedBy: 'title')]
     private Collection $comments;
 
+    /**
+     * @var Collection<int, TitleTranslation>
+     */
+    #[ORM\OneToMany(targetEntity: TitleTranslation::class, mappedBy: 'title')]
+    private Collection $titleTranslations;
+
     public function __construct()
     {
         $this->genres = new ArrayCollection();
@@ -141,6 +147,7 @@ class Title
         $this->bookmarks = new ArrayCollection();
         $this->userLists = new ArrayCollection();
         $this->comments = new ArrayCollection();
+        $this->titleTranslations = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -475,6 +482,36 @@ class Title
             // set the owning side to null (unless already changed)
             if ($comment->getTitle() === $this) {
                 $comment->setTitle(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, TitleTranslation>
+     */
+    public function getTitleTranslations(): Collection
+    {
+        return $this->titleTranslations;
+    }
+
+    public function addTitleTranslation(TitleTranslation $titleTranslation): static
+    {
+        if (!$this->titleTranslations->contains($titleTranslation)) {
+            $this->titleTranslations->add($titleTranslation);
+            $titleTranslation->setTitle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeTitleTranslation(TitleTranslation $titleTranslation): static
+    {
+        if ($this->titleTranslations->removeElement($titleTranslation)) {
+            // set the owning side to null (unless already changed)
+            if ($titleTranslation->getTitle() === $this) {
+                $titleTranslation->setTitle(null);
             }
         }
 

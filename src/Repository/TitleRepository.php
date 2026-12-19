@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Dto\TitleListItem;
 use App\Entity\Title;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -20,16 +21,18 @@ class TitleRepository extends ServiceEntityRepository
     }
 
     /** @return list<TitleListItem> */
-    public function getTitles(): array
+    public function getTitles(string $locale = 'en'): array
     {
         /** @var list<TitleListItem> $rows */
         $rows = $this->createQueryBuilder('t')
             ->select(\sprintf(
-                'NEW %s(t.id, t.name, t.releaseDate, t.runtime, t.overview, t.type, t.posterPath, t.imdbId, c.name, g.name)',
+                'NEW %s(t.id, COALESCE(tr.name, t.name), t.releaseDate, t.runtime, COALESCE(tr.overview, t.overview), t.type, t.posterPath, t.imdbId, c.name, g.name)',
                 TitleListItem::class,
             ))
             ->leftJoin('t.collection', 'c')
             ->leftJoin('t.genres', 'g')
+            ->leftJoin('t.titleTranslations', 'tr', Join::WITH, 'tr.locale = :locale')
+            ->setParameter('locale', $locale)
             ->where('t.deletedAt IS NULL')
             ->orderBy('t.releaseDate', \SortDirection::Descending)
             ->addOrderBy('t.id', \SortDirection::Ascending)
