@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Importer;
+namespace App\Importer\Dto;
 
 final readonly class TitleData
 {
-    /** @param list<string> $genres */
+    /**
+     * @param list<string>     $genres
+     * @param list<CreditData> $credits
+     */
     public function __construct(
         public string $name,
         public string $provider,
@@ -20,6 +23,12 @@ final readonly class TitleData
         public ?string $originalName = null,
         public ?string $backdropPath = null,
         public ?string $locale = null,
+        public array $credits = [],
     ) {
+    }
+
+    public function locale(): string
+    {
+        return $this->locale ?? 'en';
     }
 }

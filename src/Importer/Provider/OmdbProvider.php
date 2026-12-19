@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Importer;
+namespace App\Importer\Provider;
 
+use App\Importer\Dto\MetadataQuery;
+use App\Importer\Dto\TitleData;
+use App\Importer\Support\NormalizesNullableStrings;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Contracts\Cache\CacheInterface;

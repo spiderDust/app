@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\MessageHandler;
 
-use App\Importer\MetadataQuery;
+use App\Importer\Dto\MetadataQuery;
 use App\Importer\TitleImporter;
 use App\Message\ImportTitle;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;

@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Importer;
+namespace App\Importer\Provider;
+
+use App\Importer\Dto\MetadataQuery;
+use App\Importer\Dto\TitleData;
 
 interface MetadataProviderInterface
 {

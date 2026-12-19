@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Importer;
+namespace App\Importer\Support;
 
 trait NormalizesNullableStrings
 {

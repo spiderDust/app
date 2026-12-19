@@ -2,8 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Importer;
+namespace App\Importer\Provider;
 
+use App\Enum\CreditCategory;
+use App\Enum\CreditJob;
+use App\Importer\Dto\CreditData;
+use App\Importer\Dto\MetadataQuery;
+use App\Importer\Dto\TitleData;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Contracts\Cache\CacheInterface;
@@ -13,6 +18,9 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 #[AutoconfigureTag('app.metadata_provider')]
 final readonly class TmdbProvider implements MetadataProviderInterface
 {
+    private const int CAST_LIMIT = 20;
+    private const int CREW_LIMIT = 12;
+
     public function __construct(
         #[Target('tmdb')]
         private HttpClientInterface $client,
@@ -56,7 +64,7 @@ final readonly class TmdbProvider implements MetadataProviderInterface
     {
         if (null !== $query->tmdbId) {
             $movie = $this->client->request('GET', 'movie/'.rawurlencode($query->tmdbId), [
-                'query' => ['language' => $language],
+                'query' => ['language' => $language, 'append_to_response' => 'credits'],
             ])->toArray(false);
         } else {
             $results = $this->client->request('GET', 'search/movie', [
@@ -78,7 +86,7 @@ final readonly class TmdbProvider implements MetadataProviderInterface
             }
 
             $movie = $this->client->request('GET', 'movie/'.rawurlencode((string) $id), [
-                'query' => ['language' => $language],
+                'query' => ['language' => $language, 'append_to_response' => 'credits'],
             ])->toArray(false);
         }
 
@@ -110,6 +118,8 @@ final readonly class TmdbProvider implements MetadataProviderInterface
             }
         }
 
+        $credits = $this->parseCredits($movie['credits'] ?? null);
+
         $poster = $this->nullableString($movie['poster_path'] ?? null);
         $backdrop = $this->nullableString($movie['backdrop_path'] ?? null);
         $runtime = $movie['runtime'] ?? null;
@@ -128,7 +138,73 @@ final readonly class TmdbProvider implements MetadataProviderInterface
             originalName: $this->nullableString($movie['original_title'] ?? null),
             backdropPath: null !== $backdrop ? 'https://image.tmdb.org/t/p/w1280'.$backdrop : null,
             locale: $query->locale,
+            credits: $credits,
         );
+    }
+
+    /** @return list<CreditData> */
+    private function parseCredits(mixed $data): array
+    {
+        if (!\is_array($data)) {
+            return [];
+        }
+
+        $credits = [];
+        $cast = $data['cast'] ?? [];
+        if (\is_array($cast)) {
+            foreach (\array_slice($cast, 0, self::CAST_LIMIT) as $index => $person) {
+                if (!\is_array($person)) {
+                    continue;
+                }
+                $name = $this->nullableString($person['name'] ?? null);
+                if (null === $name) {
+                    continue;
+                }
+                $profile = $this->nullableString($person['profile_path'] ?? null);
+                $personId = $person['id'] ?? null;
+                $order = $person['order'] ?? null;
+
+                $credits[] = new CreditData(
+                    personName: $name,
+                    category: CreditCategory::Cast,
+                    characterName: $this->nullableString($person['character'] ?? null),
+                    billingOrder: \is_int($order) ? $order : $index + 1,
+                    personTmdbId: \is_int($personId) || \is_string($personId) ? (string) $personId : null,
+                    profilePath: null !== $profile ? 'https://image.tmdb.org/t/p/w185'.$profile : null,
+                );
+            }
+        }
+
+        $crew = $data['crew'] ?? [];
+        if (\is_array($crew)) {
+            $added = 0;
+            foreach ($crew as $person) {
+                if ($added >= self::CREW_LIMIT) {
+                    break;
+                }
+                if (!\is_array($person)) {
+                    continue;
+                }
+                $name = $this->nullableString($person['name'] ?? null);
+                $job = CreditJob::fromTmdbJob($this->nullableString($person['job'] ?? null) ?? '');
+                if (null === $name || null === $job) {
+                    continue;
+                }
+                $profile = $this->nullableString($person['profile_path'] ?? null);
+                $personId = $person['id'] ?? null;
+
+                $credits[] = new CreditData(
+                    personName: $name,
+                    category: CreditCategory::Crew,
+                    job: $job,
+                    personTmdbId: \is_int($personId) || \is_string($personId) ? (string) $personId : null,
+                    profilePath: null !== $profile ? 'https://image.tmdb.org/t/p/w185'.$profile : null,
+                );
+                ++$added;
+            }
+        }
+
+        return $credits;
     }
 
     private function language(?string $locale): string

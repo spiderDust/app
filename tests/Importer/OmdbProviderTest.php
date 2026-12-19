@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Importer;
 
-use App\Importer\MetadataQuery;
-use App\Importer\OmdbProvider;
+use App\Importer\Dto\MetadataQuery;
+use App\Importer\Provider\OmdbProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;

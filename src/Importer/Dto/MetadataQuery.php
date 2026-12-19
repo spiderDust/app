@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Importer;
+namespace App\Importer\Dto;
 
 final readonly class MetadataQuery
 {

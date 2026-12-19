@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Importer;
 
-use App\Importer\MetadataQuery;
-use App\Importer\TmdbProvider;
+use App\Enum\CreditCategory;
+use App\Enum\CreditJob;
+use App\Importer\Dto\MetadataQuery;
+use App\Importer\Provider\TmdbProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -15,6 +17,14 @@ class TmdbProviderTest extends TestCase
 {
     public function testFetchByIdMapsTmdbResponse(): void
     {
+        $cast = [];
+        for ($i = 1; $i <= 25; ++$i) {
+            $cast[] = ['id' => $i, 'name' => 'Actor '.$i, 'character' => 'Role '.$i, 'order' => $i];
+        }
+        $crew = [];
+        for ($i = 1; $i <= 15; ++$i) {
+            $crew[] = ['id' => 100 + $i, 'name' => 'Crew '.$i, 'job' => 'Director'];
+        }
         $body = json_encode([
             'id' => 348,
             'title' => 'Aliens',
@@ -26,6 +36,7 @@ class TmdbProviderTest extends TestCase
             'poster_path' => '/poster.jpg',
             'backdrop_path' => '/backdrop.jpg',
             'genres' => [['name' => 'Action'], ['name' => 'Sci-Fi']],
+            'credits' => ['cast' => $cast, 'crew' => $crew],
         ], \JSON_THROW_ON_ERROR);
         $client = new MockHttpClient(new MockResponse($body));
         $provider = new TmdbProvider($client, new ArrayAdapter());
@@ -43,6 +54,11 @@ class TmdbProviderTest extends TestCase
         self::assertSame('https://image.tmdb.org/t/p/w500/poster.jpg', $data->posterPath);
         self::assertSame('https://image.tmdb.org/t/p/w1280/backdrop.jpg', $data->backdropPath);
         self::assertSame('Aliens', $data->originalName);
+        self::assertCount(32, $data->credits);
+        self::assertSame(CreditCategory::Cast, $data->credits[0]->category);
+        self::assertSame('Role 1', $data->credits[0]->characterName);
+        self::assertSame(CreditJob::Director, $data->credits[20]->job);
+        self::assertSame(CreditCategory::Crew, $data->credits[20]->category);
     }
 
     public function testFetchUsesFrenchLanguage(): void
