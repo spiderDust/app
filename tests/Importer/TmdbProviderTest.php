@@ -22,7 +22,9 @@ class TmdbProviderTest extends TestCase
             'release_date' => '1986-07-18',
             'runtime' => 137,
             'overview' => 'Ellen Ripley returns to LV-426.',
+            'original_title' => 'Aliens',
             'poster_path' => '/poster.jpg',
+            'backdrop_path' => '/backdrop.jpg',
             'genres' => [['name' => 'Action'], ['name' => 'Sci-Fi']],
         ], \JSON_THROW_ON_ERROR);
         $client = new MockHttpClient(new MockResponse($body));
@@ -39,6 +41,33 @@ class TmdbProviderTest extends TestCase
         self::assertSame(137, $data->runtime);
         self::assertSame(['Action', 'Sci-Fi'], $data->genres);
         self::assertSame('https://image.tmdb.org/t/p/w500/poster.jpg', $data->posterPath);
+        self::assertSame('https://image.tmdb.org/t/p/w1280/backdrop.jpg', $data->backdropPath);
+        self::assertSame('Aliens', $data->originalName);
+    }
+
+    public function testFetchUsesFrenchLanguage(): void
+    {
+        $body = json_encode([
+            'id' => 348,
+            'title' => 'Aliens, le retour',
+            'original_title' => 'Aliens',
+            'overview' => 'Ripley retourne sur LV-426.',
+            'genres' => [['name' => 'Action']],
+        ], \JSON_THROW_ON_ERROR);
+        $seen = [];
+        $client = new MockHttpClient(static function (string $method, string $url, array $options) use (&$seen, $body): MockResponse {
+            $seen[] = $options;
+
+            return new MockResponse($body);
+        });
+        $provider = new TmdbProvider($client, new ArrayAdapter());
+
+        $data = $provider->fetch(new MetadataQuery(tmdbId: '348', locale: 'fr'));
+
+        self::assertNotNull($data);
+        self::assertSame('fr', $data->locale);
+        self::assertSame('Aliens, le retour', $data->name);
+        self::assertSame('fr-FR', $seen[0]['query']['language'] ?? null);
     }
 
     public function testFetchByNameUsesFirstSearchResult(): void

@@ -11,6 +11,7 @@ final readonly class MetadataQuery
         public ?string $tmdbId = null,
         public ?string $name = null,
         public ?int $year = null,
+        public ?string $locale = null,
     ) {
     }
 }

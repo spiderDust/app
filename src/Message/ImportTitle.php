@@ -11,6 +11,7 @@ final readonly class ImportTitle
         public ?string $provider = null,
         public ?int $year = null,
         public bool $imdb = false,
+        public ?string $locale = null,
     ) {
     }
 }

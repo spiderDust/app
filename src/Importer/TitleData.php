@@ -17,6 +17,9 @@ final readonly class TitleData
         public ?int $runtime = null,
         public ?string $posterPath = null,
         public array $genres = [],
+        public ?string $originalName = null,
+        public ?string $backdropPath = null,
+        public ?string $locale = null,
     ) {
     }
 }

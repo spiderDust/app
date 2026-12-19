@@ -8,18 +8,11 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
-use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 #[AutoconfigureTag('app.metadata_provider')]
 final readonly class TmdbProvider implements MetadataProviderInterface
 {
-    use NormalizesNullableStrings;
-
     public function __construct(
         #[Target('tmdb')]
         private HttpClientInterface $client,
@@ -43,36 +36,34 @@ final readonly class TmdbProvider implements MetadataProviderInterface
             return null;
         }
 
+        $language = $this->language($query->locale);
         $key = 'tmdb.'.md5(implode('|', array_filter([
             $query->tmdbId,
             $query->name,
             (string) $query->year,
+            $language,
         ])));
 
-        return $this->cache->get($key, function (ItemInterface $item) use ($query): ?TitleData {
-            $data = $this->fetchFromApi($query);
+        return $this->cache->get($key, function (ItemInterface $item) use ($query, $language): ?TitleData {
+            $data = $this->fetchFromApi($query, $language);
             $item->expiresAfter(null === $data ? 0 : 3600);
 
             return $data;
         });
     }
 
-    /**
-     * @throws DecodingExceptionInterface
-     * @throws ClientExceptionInterface
-     * @throws ServerExceptionInterface
-     * @throws RedirectionExceptionInterface
-     * @throws TransportExceptionInterface
-     */
-    private function fetchFromApi(MetadataQuery $query): ?TitleData
+    private function fetchFromApi(MetadataQuery $query, string $language): ?TitleData
     {
         if (null !== $query->tmdbId) {
-            $movie = $this->client->request('GET', 'movie/'.rawurlencode($query->tmdbId))->toArray(false);
+            $movie = $this->client->request('GET', 'movie/'.rawurlencode($query->tmdbId), [
+                'query' => ['language' => $language],
+            ])->toArray(false);
         } else {
             $results = $this->client->request('GET', 'search/movie', [
                 'query' => array_filter([
                     'query' => $query->name,
                     'year' => $query->year,
+                    'language' => $language,
                 ]),
             ])->toArray(false)['results'] ?? [];
 
@@ -86,7 +77,9 @@ final readonly class TmdbProvider implements MetadataProviderInterface
                 return null;
             }
 
-            $movie = $this->client->request('GET', 'movie/'.rawurlencode((string) $id))->toArray(false);
+            $movie = $this->client->request('GET', 'movie/'.rawurlencode((string) $id), [
+                'query' => ['language' => $language],
+            ])->toArray(false);
         }
 
         $name = $this->nullableString($movie['title'] ?? null);
@@ -118,6 +111,7 @@ final readonly class TmdbProvider implements MetadataProviderInterface
         }
 
         $poster = $this->nullableString($movie['poster_path'] ?? null);
+        $backdrop = $this->nullableString($movie['backdrop_path'] ?? null);
         $runtime = $movie['runtime'] ?? null;
         $id = $movie['id'] ?? null;
 
@@ -131,6 +125,34 @@ final readonly class TmdbProvider implements MetadataProviderInterface
             posterPath: null !== $poster ? 'https://image.tmdb.org/t/p/w500'.$poster : null,
             genres: $genres,
             overview: $this->nullableString($movie['overview'] ?? null),
+            originalName: $this->nullableString($movie['original_title'] ?? null),
+            backdropPath: null !== $backdrop ? 'https://image.tmdb.org/t/p/w1280'.$backdrop : null,
+            locale: $query->locale,
         );
+    }
+
+    private function language(?string $locale): string
+    {
+        return match ($locale) {
+            'fr' => 'fr-FR',
+            default => 'en-US',
+        };
+    }
+
+    private function nullableString(mixed $value): ?string
+    {
+        if (null === $value || '' === $value || 'N/A' === $value) {
+            return null;
+        }
+
+        if (\is_string($value)) {
+            return $value;
+        }
+
+        if (\is_int($value) || \is_float($value)) {
+            return (string) $value;
+        }
+
+        return null;
     }
 }

@@ -38,10 +38,12 @@ final readonly class ImportTitleCommand
         bool $imdb = false,
         #[Option('Import in the current process instead of queueing')]
         bool $sync = false,
+        #[Option('Locale, for example fr')]
+        ?string $locale = null,
     ): int {
         $query = $imdb
-            ? new MetadataQuery(imdbId: $identifier)
-            : new MetadataQuery(name: $identifier, year: $year);
+            ? new MetadataQuery(imdbId: $identifier, locale: $locale)
+            : new MetadataQuery(name: $identifier, year: $year, locale: $locale);
 
         if ($sync) {
             $title = $this->importer->import($query, $provider);
@@ -55,7 +57,7 @@ final readonly class ImportTitleCommand
             return Command::SUCCESS;
         }
 
-        $this->bus->dispatch(new ImportTitle($identifier, $provider, $year, $imdb));
+        $this->bus->dispatch(new ImportTitle($identifier, $provider, $year, $imdb, $locale));
         $io->success(\sprintf('Queued import for "%s".', $identifier));
 
         return Command::SUCCESS;
