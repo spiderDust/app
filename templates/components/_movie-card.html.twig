@@ -11,7 +11,7 @@
                 <a href="{{ path('app_title_show', {id: title.id}) }}">{{ title.name }}</a>
             </h3>
             <p class="movie-card-meta">
-                {% if title.year %}{{ title.year }}{% else %}Unknown year{% endif %}
+                {% if title.year %}{{ title.year }}{% else %}{{ 'Unknown year'|trans }}{% endif %}
                 {% if title.runtime %} · {{ title.runtime }} min{% endif %}
             </p>
             {% if title.collection %}

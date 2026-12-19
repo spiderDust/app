@@ -1,11 +1,11 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New list · {{ app_name }}{% endblock %}
+{% block title %}{{ 'New list'|trans }} · {{ app_name }}{% endblock %}
 
 {% block body %}
-    <h1 class="h2 mb-4">New list</h1>
+    <h1 class="h2 mb-4">{{ 'New list'|trans }}</h1>
     {{ form_start(form) }}
     {{ form_row(form.name) }}
-    <button class="btn-solid theme-primary" type="submit">Create list</button>
+    <button class="btn-solid theme-primary" type="submit">{{ 'Create list'|trans }}</button>
     {{ form_end(form) }}
 {% endblock %}

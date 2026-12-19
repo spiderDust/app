@@ -26,14 +26,18 @@
                 <nav aria-label="Main">
                     <a class="link-body-emphasis text-decoration-none fw-semibold" href="{{ path('app_home') }}">{{ app_name }}</a>
                 </nav>
+                <nav aria-label="Language" class="d-flex align-items-center gap-2 small">
+                    <a class="link-body-emphasis" href="{{ path('app_locale', {_locale: 'en'}) }}">EN</a>
+                    <a class="link-body-emphasis" href="{{ path('app_locale', {_locale: 'fr'}) }}">FR</a>
+                </nav>
                 <nav aria-label="Account" class="d-flex align-items-center gap-3 small">
                     {% if app.user %}
                         <span class="text-body-secondary">{{ app.user.userIdentifier }}</span>
-                        <a class="link-body-emphasis" href="{{ path('app_account') }}">My account</a>
-                        <a class="link-body-emphasis" href="{{ path('app_logout') }}">Sign out</a>
+                        <a class="link-body-emphasis" href="{{ path('app_account') }}">{{ 'My account'|trans }}</a>
+                        <a class="link-body-emphasis" href="{{ path('app_logout') }}">{{ 'Sign out'|trans }}</a>
                     {% else %}
-                        <a class="link-body-emphasis" href="{{ path('app_login') }}">Sign in</a>
-                        <a class="btn-solid theme-primary" href="{{ path('app_register') }}">Register</a>
+                        <a class="link-body-emphasis" href="{{ path('app_login') }}">{{ 'Sign in'|trans }}</a>
+                        <a class="btn-solid theme-primary" href="{{ path('app_register') }}">{{ 'Register'|trans }}</a>
                     {% endif %}
                 </nav>
             </div>

@@ -3,25 +3,25 @@
 {% block title %}{{ title.name }} · {{ app_name }}{% endblock %}
 
 {% block body %}
-    <a class="btn-solid" href="{{ path('app_home') }}">All titles</a>
+    <a class="btn-solid" href="{{ path('app_home') }}">{{ 'All titles'|trans }}</a>
 
     {% if app.user %}
         <div class="d-flex flex-wrap gap-2 my-3">
             <form method="post" action="{{ path('app_account_watched_toggle', {id: title.id}) }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('account') }}">
-                <button class="btn-outline" type="submit">Toggle watch list</button>
+                <button class="btn-outline" type="submit">{{ 'Toggle watch list'|trans }}</button>
             </form>
             <form method="post" action="{{ path('app_account_bookmark_toggle', {id: title.id}) }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('account') }}">
-                <button class="btn-outline" type="submit">Toggle bookmark</button>
+                <button class="btn-outline" type="submit">{{ 'Toggle bookmark'|trans }}</button>
             </form>
-            <a class="btn-outline" href="{{ path('app_account_comment_new', {id: title.id}) }}">Add comment</a>
+            <a class="btn-outline" href="{{ path('app_account_comment_new', {id: title.id}) }}">{{ 'Add comment'|trans }}</a>
         </div>
     {% endif %}
 
     <h1 class="h2 mt-3 mb-1">{{ title.name }}</h1>
     <p class="text-body-secondary mb-4">
-        {% if title.releaseDate %}{{ title.releaseDate|date('Y-m-d') }}{% else %}Unknown release date{% endif %}
+        {% if title.releaseDate %}{{ title.releaseDate|date('Y-m-d') }}{% else %}{{ 'Unknown release date'|trans }}{% endif %}
         {% if title.runtime %} · {{ title.runtime }} min{% endif %}
         {% if title.collection %} · {{ title.collection.name }}{% endif %}
     </p>
@@ -30,14 +30,14 @@
         <div class="col-lg-8">
             <div class="card">
                 <div class="card-body">
-                    <h2 class="h5">Overview</h2>
+                    <h2 class="h5">{{ 'Overview'|trans }}</h2>
                     <p>{{ title.overview ?: 'No overview yet.' }}</p>
 
                     {% include 'components/_detail-list.html.twig' with {
                         items: [
-                            {label: 'Original name', value: title.originalName ?: title.name},
-                            {label: 'Type', value: title.type ? title.type.name : 'Unknown'},
-                            {label: 'Added', value: title.createdAt ? title.createdAt|date('Y-m-d') : 'Unknown'}
+                            {label: 'Original name'|trans, value: title.originalName ?: title.name},
+                            {label: 'Type'|trans, value: title.type ? title.type.name : 'Unknown'|trans},
+                            {label: 'Added'|trans, value: title.createdAt ? title.createdAt|date('Y-m-d') : 'Unknown'|trans}
                         ]
                     } only %}
                 </div>
@@ -47,12 +47,12 @@
         <div class="col-lg-4">
             <div class="card">
                 <div class="card-body">
-                    <h2 class="h5">Genres</h2>
+                    <h2 class="h5">{{ 'Genres'|trans }}</h2>
                     {% include 'components/_badge-list.html.twig' with {
                         items: title.genres|map(genre => genre.name)
                     } only %}
 
-                    <h2 class="h5 mt-4">External IDs</h2>
+                    <h2 class="h5 mt-4">{{ 'External IDs'|trans }}</h2>
                     <ul class="list-unstyled mb-0">
                         {% if title.imdbId %}
                             <li>IMDb: <a href="https://www.imdb.com/title/{{ title.imdbId }}/" rel="noopener">{{ title.imdbId }}</a></li>
@@ -61,7 +61,7 @@
                             <li>TMDB: {{ title.tmdbId }}</li>
                         {% endif %}
                         {% if not title.imdbId and not title.tmdbId %}
-                            <li class="text-body-secondary">None yet.</li>
+                            <li class="text-body-secondary">{{ 'None yet.'|trans }}</li>
                         {% endif %}
                     </ul>
                 </div>

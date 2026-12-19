@@ -1,15 +1,15 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Edit {{ watched.title.name }} · {{ app_name }}{% endblock %}
+{% block title %}{{ 'Edit'|trans }} {{ watched.title.name }} · {{ app_name }}{% endblock %}
 
 {% block body %}
     <h1 class="h2 mb-1">{{ watched.title.name }}</h1>
-    <p class="text-body-secondary mb-4">Update your watch status.</p>
+    <p class="text-body-secondary mb-4">{{ 'Update your watch status.'|trans }}</p>
 
     {{ form_start(form) }}
     {{ form_row(form.status) }}
     {{ form_row(form.watchedAt) }}
     {{ form_row(form.note) }}
-    <button class="btn-solid theme-primary" type="submit">Save</button>
+    <button class="btn-solid theme-primary" type="submit">{{ 'Save'|trans }}</button>
     {{ form_end(form) }}
 {% endblock %}

@@ -15,7 +15,7 @@ class CommentType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->add('body', TextareaType::class);
+        $builder->add('body', TextareaType::class, ['label' => 'Body']);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

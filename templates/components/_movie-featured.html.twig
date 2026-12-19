@@ -10,11 +10,11 @@
     <div>
         <h2>{{ featured.name }}</h2>
         <p>
-            {% if featured.year %}{{ featured.year }}{% else %}Unknown year{% endif %}
+            {% if featured.year %}{{ featured.year }}{% else %}{{ 'Unknown year'|trans }}{% endif %}
             {% if featured.runtime %} · {{ featured.runtime }} min{% endif %}
             {% if featured.collection %} · {{ featured.collection }}{% endif %}
         </p>
         <p>{{ featured.overview|slice(0, 260) }}</p>
-        <a class="btn-solid theme-primary" href="{{ path('app_title_show', {id: featured.id}) }}">View details</a>
+        <a class="btn-solid theme-primary" href="{{ path('app_title_show', {id: featured.id}) }}">{{ 'View details'|trans }}</a>
     </div>
 </article>

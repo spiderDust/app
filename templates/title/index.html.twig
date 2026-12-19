@@ -1,10 +1,10 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Movies · {{ app_name }}{% endblock %}
+{% block title %}{{ 'Movies'|trans }} · {{ app_name }}{% endblock %}
 
 {% block body %}
     {% include 'components/_page-header.html.twig' with {
-        heading: 'Movies',
+        heading: 'Movies'|trans,
         subtitle: titles|length ~ ' title' ~ (titles|length == 1 ? '' : 's')
     } only %}
 
@@ -13,12 +13,12 @@
     {% if featured %}
         {% include 'components/_movie-featured.html.twig' with {featured: featured} only %}
 
-        <h2 class="h4 mt-5 mb-3">All titles</h2>
+        <h2 class="h4 mt-5 mb-3">{{ 'All titles'|trans }}</h2>
     {% endif %}
 
     {% if titles is empty %}
         <div class="card p-4 text-center">
-            <p class="mb-1">No titles yet.</p>
+            <p class="mb-1">{{ 'No titles yet.'|trans }}</p>
             <p class="text-body-secondary mb-0">Import one with <code>php bin/console app:import:title tt0088763 --imdb</code>.</p>
         </div>
     {% else %}
