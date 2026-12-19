@@ -48,7 +48,9 @@
         </main>
 
         <footer class="container border-top py-3 text-body-secondary small">
-            {{ app_name }}
+            <div>{{ app_name }}</div>
+            <p class="mb-1">{{ 'This product uses the TMDB API but is not endorsed or certified by TMDB.'|trans }}</p>
+            <p class="mb-0">{{ 'This product uses data from IMDb but is not endorsed or certified by IMDb.'|trans }}</p>
         </footer>
     </body>
 </html>
