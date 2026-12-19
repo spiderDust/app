@@ -65,6 +65,29 @@
                         {% endif %}
                     </ul>
 
+                    {% if cast is not empty %}
+                        <h2 class="h5 mt-4">{{ 'Cast'|trans }}</h2>
+                        <ul class="list-unstyled mb-0">
+                            {% for credit in cast %}
+                                <li class="d-flex align-items-center gap-2 py-1">
+                                    {% if credit.person.profilePath %}
+                                        <img src="{{ credit.person.profilePath }}" alt="{{ credit.person.name }}" loading="lazy" width="40" height="60" class="rounded">
+                                    {% endif %}
+                                    <span>{{ credit.person.name }}{% if credit.characterName %} · <span class="text-body-secondary">{{ credit.characterName }}</span>{% endif %}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+
+                    {% if crew is not empty %}
+                        <h2 class="h5 mt-4">{{ 'Crew'|trans }}</h2>
+                        <ul class="list-unstyled mb-0">
+                            {% for credit in crew %}
+                                <li class="py-1">{{ credit.person.name }}{% if credit.job %} · <span class="text-body-secondary">{{ credit.job.name }}</span>{% endif %}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+
                     {% if title.titleVideos is not empty %}
                         <h2 class="h5 mt-4">{{ 'Videos'|trans }}</h2>
                         <ul class="list-unstyled mb-0">

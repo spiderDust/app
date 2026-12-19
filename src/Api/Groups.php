@@ -30,6 +30,10 @@ final class Groups
     public const string EPISODE_READ = 'episode:read';
     public const string VIDEO_READ = 'video:read';
 
+    // People and credits
+    public const string PERSON_READ = 'person:read';
+    public const string CREDIT_READ = 'credit:read';
+
     // TimestampableTrait
     public const string TIMESTAMP_READ = 'timestamp:read';
 

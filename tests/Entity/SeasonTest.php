@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity;
 
+use App\Entity\Credit;
 use App\Entity\Episode;
+use App\Entity\Person;
 use App\Entity\Season;
 use App\Entity\Title;
 use App\Entity\TitleVideo;
+use App\Enum\CreditCategory;
+use App\Enum\CreditJob;
 use PHPUnit\Framework\TestCase;
 
 class SeasonTest extends TestCase
@@ -43,5 +47,23 @@ class SeasonTest extends TestCase
 
         self::assertSame($title, $video->getTitle());
         self::assertSame('https://www.youtube.com/watch?v=abc', $video->getUrl());
+    }
+
+    public function testCreditUsesEnumsForCategoryAndJob(): void
+    {
+        $title = new Title()->setName('Aliens')->setSlug('aliens');
+        $person = new Person()->setName('James Cameron');
+        $credit = new Credit()
+            ->setTitle($title)
+            ->setPerson($person)
+            ->setCategory(CreditCategory::Crew)
+            ->setJob(CreditJob::Director);
+
+        $title->addCredit($credit);
+
+        self::assertSame($title, $credit->getTitle());
+        self::assertSame($person, $credit->getPerson());
+        self::assertSame(CreditCategory::Crew, $credit->getCategory());
+        self::assertSame(CreditJob::Director, $credit->getJob());
     }
 }

@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Cache\CacheKeys;
 use App\Entity\Title;
+use App\Repository\CreditRepository;
 use App\Repository\TitleRepository;
 use Psr\Cache\InvalidArgumentException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -21,6 +22,7 @@ final class TitleController extends AbstractController
     public function __construct(
         private readonly TitleRepository $titles,
         private readonly CacheInterface $cache,
+        private readonly CreditRepository $credits,
     ) {
     }
 
@@ -48,6 +50,8 @@ final class TitleController extends AbstractController
     {
         return $this->render('title/show.html.twig', [
             'title' => $title,
+            'cast' => $this->credits->findCastByTitle($title),
+            'crew' => $this->credits->findCrewByTitle($title),
         ]);
     }
 }

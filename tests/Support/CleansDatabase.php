@@ -6,8 +6,10 @@ namespace App\Tests\Support;
 
 use App\Entity\Bookmark;
 use App\Entity\Comment;
+use App\Entity\Credit;
 use App\Entity\Episode;
 use App\Entity\Genre;
+use App\Entity\Person;
 use App\Entity\ResetPasswordRequest;
 use App\Entity\Season;
 use App\Entity\Title;
@@ -30,6 +32,8 @@ trait CleansDatabase
             UserList::class,
             ResetPasswordRequest::class,
             User::class,
+            Credit::class,
+            Person::class,
             TitleVideo::class,
             Episode::class,
             Season::class,

@@ -152,6 +152,12 @@ class Title
     #[ORM\OneToMany(targetEntity: TitleVideo::class, mappedBy: 'title')]
     private Collection $titleVideos;
 
+    /**
+     * @var Collection<int, Credit>
+     */
+    #[ORM\OneToMany(targetEntity: Credit::class, mappedBy: 'title')]
+    private Collection $credits;
+
     public function __construct()
     {
         $this->genres = new ArrayCollection();
@@ -162,6 +168,7 @@ class Title
         $this->titleTranslations = new ArrayCollection();
         $this->seasons = new ArrayCollection();
         $this->titleVideos = new ArrayCollection();
+        $this->credits = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -586,6 +593,36 @@ class Title
             // set the owning side to null (unless already changed)
             if ($titleVideo->getTitle() === $this) {
                 $titleVideo->setTitle(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Credit>
+     */
+    public function getCredits(): Collection
+    {
+        return $this->credits;
+    }
+
+    public function addCredit(Credit $credit): static
+    {
+        if (!$this->credits->contains($credit)) {
+            $this->credits->add($credit);
+            $credit->setTitle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCredit(Credit $credit): static
+    {
+        if ($this->credits->removeElement($credit)) {
+            // set the owning side to null (unless already changed)
+            if ($credit->getTitle() === $this) {
+                $credit->setTitle(null);
             }
         }
 
