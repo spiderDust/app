@@ -9,6 +9,7 @@ use App\Enum\CreditJob;
 use App\Importer\Dto\CreditData;
 use App\Importer\Dto\MetadataQuery;
 use App\Importer\Dto\TitleData;
+use App\Importer\Support\NormalizesNullableStrings;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Contracts\Cache\CacheInterface;
@@ -18,6 +19,8 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 #[AutoconfigureTag('app.metadata_provider')]
 final readonly class TmdbProvider implements MetadataProviderInterface
 {
+    use NormalizesNullableStrings;
+
     private const int CAST_LIMIT = 20;
     private const int CREW_LIMIT = 12;
 
@@ -213,22 +216,5 @@ final readonly class TmdbProvider implements MetadataProviderInterface
             'fr' => 'fr-FR',
             default => 'en-US',
         };
-    }
-
-    private function nullableString(mixed $value): ?string
-    {
-        if (null === $value || '' === $value || 'N/A' === $value) {
-            return null;
-        }
-
-        if (\is_string($value)) {
-            return $value;
-        }
-
-        if (\is_int($value) || \is_float($value)) {
-            return (string) $value;
-        }
-
-        return null;
     }
 }
