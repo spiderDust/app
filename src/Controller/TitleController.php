@@ -50,6 +50,10 @@ final class TitleController extends AbstractController
     #[Route('/title/{id}', name: 'app_title_show', requirements: ['id' => '\d+'])]
     public function show(Title $title, Request $request): Response
     {
+        if ($title->isDeleted()) {
+            throw $this->createNotFoundException('Title not found.');
+        }
+
         $locale = $request->getLocale();
         $translation = 'en' === $locale
             ? null

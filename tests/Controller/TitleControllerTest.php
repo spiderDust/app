@@ -48,6 +48,19 @@ class TitleControllerTest extends WebTestCase
         self::assertSelectorTextContains('body', 'tt0088763');
     }
 
+    public function testSoftDeletedTitleReturnsNotFound(): void
+    {
+        $client = static::createClient();
+        $this->resetTitles();
+        $title = $this->createTitle();
+        $title->softDelete();
+        $this->entityManager()->flush();
+
+        $client->request('GET', '/title/'.$title->getId());
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
     private function resetTitles(): void
     {
         $entityManager = $this->entityManager();
