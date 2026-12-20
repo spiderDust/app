@@ -40,7 +40,9 @@ final readonly class TmdbProvider implements MetadataProviderInterface
 
     public function supports(MetadataQuery $query): bool
     {
-        return null !== $query->tmdbId || (null !== $query->name && '' !== $query->name);
+        return null !== $query->tmdbId
+            || (null !== $query->imdbId && '' !== $query->imdbId)
+            || (null !== $query->name && '' !== $query->name);
     }
 
     public function fetch(MetadataQuery $query): ?TitleData
@@ -52,6 +54,7 @@ final readonly class TmdbProvider implements MetadataProviderInterface
         $language = $this->language($query->locale);
         $key = 'tmdb.'.md5(implode('|', array_filter([
             $query->tmdbId,
+            $query->imdbId,
             $query->name,
             (string) $query->year,
             $language,
@@ -67,33 +70,14 @@ final readonly class TmdbProvider implements MetadataProviderInterface
 
     private function fetchFromApi(MetadataQuery $query, string $language): ?TitleData
     {
-        if (null !== $query->tmdbId) {
-            $movie = $this->client->request('GET', 'movie/'.rawurlencode($query->tmdbId), [
-                'query' => ['language' => $language, 'append_to_response' => 'credits,videos'],
-            ])->toArray(false);
-        } else {
-            $results = $this->client->request('GET', 'search/movie', [
-                'query' => array_filter([
-                    'query' => $query->name,
-                    'year' => $query->year,
-                    'language' => $language,
-                ]),
-            ])->toArray(false)['results'] ?? [];
-
-            if (!\is_array($results) || [] === $results) {
-                return null;
-            }
-
-            $first = $results[0];
-            $id = \is_array($first) ? ($first['id'] ?? null) : null;
-            if (!\is_int($id) && !\is_string($id)) {
-                return null;
-            }
-
-            $movie = $this->client->request('GET', 'movie/'.rawurlencode((string) $id), [
-                'query' => ['language' => $language, 'append_to_response' => 'credits,videos'],
-            ])->toArray(false);
+        $id = $this->resolveMovieId($query, $language);
+        if (null === $id) {
+            return null;
         }
+
+        $movie = $this->client->request('GET', 'movie/'.rawurlencode($id), [
+            'query' => ['language' => $language, 'append_to_response' => 'credits,videos'],
+        ])->toArray(false);
 
         $name = $this->nullableString($movie['title'] ?? null);
         if (null === $name) {
@@ -256,6 +240,46 @@ final readonly class TmdbProvider implements MetadataProviderInterface
         }
 
         return $videos;
+    }
+
+    private function resolveMovieId(MetadataQuery $query, string $language): ?string
+    {
+        if (null !== $query->tmdbId) {
+            return $query->tmdbId;
+        }
+
+        if (null !== $query->imdbId && '' !== $query->imdbId) {
+            $results = $this->client->request('GET', 'find/'.rawurlencode($query->imdbId), [
+                'query' => [
+                    'external_source' => 'imdb_id',
+                    'language' => $language,
+                ],
+            ])->toArray(false)['movie_results'] ?? [];
+
+            return $this->firstResultId($results);
+        }
+
+        $results = $this->client->request('GET', 'search/movie', [
+            'query' => array_filter([
+                'query' => $query->name,
+                'year' => $query->year,
+                'language' => $language,
+            ]),
+        ])->toArray(false)['results'] ?? [];
+
+        return $this->firstResultId($results);
+    }
+
+    private function firstResultId(mixed $results): ?string
+    {
+        if (!\is_array($results) || [] === $results) {
+            return null;
+        }
+
+        $first = $results[0];
+        $id = \is_array($first) ? ($first['id'] ?? null) : null;
+
+        return \is_int($id) || \is_string($id) ? (string) $id : null;
     }
 
     private function language(?string $locale): string

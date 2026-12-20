@@ -130,4 +130,40 @@ class TmdbProviderTest extends TestCase
 
         self::assertNull($provider->fetch(new MetadataQuery(name: 'not a movie')));
     }
+
+    public function testFetchByImdbIdUsesFindEndpoint(): void
+    {
+        $find = json_encode([
+            'movie_results' => [['id' => 679]],
+        ], \JSON_THROW_ON_ERROR);
+        $details = json_encode([
+            'id' => 679,
+            'title' => 'Aliens',
+            'imdb_id' => 'tt0090605',
+            'genres' => [['name' => 'Action']],
+        ], \JSON_THROW_ON_ERROR);
+        $requests = [];
+        $client = new MockHttpClient(static function (string $method, string $url, array $options) use (&$requests, $find, $details): MockResponse {
+            $requests[] = ['url' => $url, 'query' => $options['query'] ?? []];
+
+            return new MockResponse(1 === \count($requests) ? $find : $details);
+        });
+        $provider = new TmdbProvider($client, new ArrayAdapter());
+
+        $data = $provider->fetch(new MetadataQuery(imdbId: 'tt0090605', locale: 'en'));
+
+        self::assertNotNull($data);
+        self::assertSame('679', $data->tmdbId);
+        self::assertSame('tt0090605', $data->imdbId);
+        self::assertStringContainsString('find/tt0090605', $requests[0]['url']);
+        self::assertSame('imdb_id', $requests[0]['query']['external_source'] ?? null);
+    }
+
+    public function testFetchByImdbIdReturnsNullWhenNoMovieResult(): void
+    {
+        $body = json_encode(['movie_results' => []], \JSON_THROW_ON_ERROR);
+        $provider = new TmdbProvider(new MockHttpClient(new MockResponse($body)), new ArrayAdapter());
+
+        self::assertNull($provider->fetch(new MetadataQuery(imdbId: 'tt9999999')));
+    }
 }
