@@ -8,6 +8,7 @@ use App\Cache\CacheKeys;
 use App\Entity\Title;
 use App\Repository\CreditRepository;
 use App\Repository\TitleRepository;
+use App\Repository\TitleTranslationRepository;
 use Psr\Cache\InvalidArgumentException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,6 +24,7 @@ final class TitleController extends AbstractController
         private readonly TitleRepository $titles,
         private readonly CacheInterface $cache,
         private readonly CreditRepository $credits,
+        private readonly TitleTranslationRepository $translations,
     ) {
     }
 
@@ -46,10 +48,20 @@ final class TitleController extends AbstractController
     }
 
     #[Route('/title/{id}', name: 'app_title_show', requirements: ['id' => '\d+'])]
-    public function show(Title $title): Response
+    public function show(Title $title, Request $request): Response
     {
+        $locale = $request->getLocale();
+        $translation = 'en' === $locale
+            ? null
+            : $this->translations->findOneBy([
+                'title' => $title,
+                'locale' => $locale,
+            ]);
+
         return $this->render('title/show.html.twig', [
             'title' => $title,
+            'name' => $translation?->getName() ?? $title->getName(),
+            'overview' => $translation?->getOverview() ?? $title->getOverview(),
             'cast' => $this->credits->findCastByTitle($title),
             'crew' => $this->credits->findCrewByTitle($title),
         ]);

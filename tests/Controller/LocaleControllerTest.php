@@ -66,4 +66,35 @@ class LocaleControllerTest extends WebTestCase
 
         self::assertSelectorTextContains('.movie-card', 'Aliens, le retour');
     }
+
+    public function testDetailPageShowsTranslatedTitle(): void
+    {
+        $client = static::createClient();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $this->clearDatabase($em);
+
+        $title = new Title()
+            ->setType(TitleType::Movie)
+            ->setName('Aliens')
+            ->setSlug('aliens')
+            ->setOverview('Ripley returns to LV-426.')
+            ->setImdbId('tt0090605');
+        $translation = new TitleTranslation()
+            ->setTitle($title)
+            ->setLocale('fr')
+            ->setName('Aliens, le retour')
+            ->setOverview('Ripley retourne sur LV-426.');
+
+        $em->persist($title);
+        $em->persist($translation);
+        $em->flush();
+
+        $client->request('GET', '/locale/fr');
+        $client->request('GET', '/title/'.$title->getId());
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('title', 'Aliens, le retour');
+        self::assertSelectorTextContains('h1', 'Aliens, le retour');
+        self::assertSelectorTextContains('body', 'Ripley retourne sur LV-426.');
+    }
 }

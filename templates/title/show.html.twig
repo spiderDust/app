@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ title.name }} · {{ app_name }}{% endblock %}
+{% block title %}{{ name }} · {{ app_name }}{% endblock %}
 
 {% block body %}
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-5">
@@ -27,11 +27,11 @@
 
     <div class="d-flex flex-wrap align-items-start gap-6 mb-6">
         {% if title.posterPath %}
-            <img class="title-poster" src="{{ title.posterPath }}" alt="{{ title.name }}" width="380" height="570">
+            <img class="title-poster" src="{{ title.posterPath }}" alt="{{ name }}" width="380" height="570">
         {% endif %}
 
         <div class="flex-grow-1">
-            <h1 class="h2 mb-2">{{ title.name }}</h1>
+            <h1 class="h2 mb-2">{{ name }}</h1>
             <p class="fg-secondary mb-4">
                 {% if title.releaseDate %}{{ title.releaseDate|date('Y-m-d') }}{% else %}{{ 'Unknown release date'|trans }}{% endif %}
                 {% if title.runtime %} · {{ title.runtime }} min{% endif %}
@@ -48,7 +48,7 @@
             <div class="card">
                 <div class="card-body">
                     <h2 class="h5">{{ 'Overview'|trans }}</h2>
-                    <p>{{ title.overview ?: 'No overview yet.'|trans }}</p>
+                    <p>{{ overview ?: 'No overview yet.'|trans }}</p>
 
                     {% include 'components/_detail-list.html.twig' with {
                         items: [
