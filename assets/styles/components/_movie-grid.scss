@@ -1,6 +1,14 @@
-.movie-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-    gap: var(--spacer-4);
-    align-items: start;
+@layer custom {
+    .movie-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+        gap: var(--spacer-5);
+        align-items: start;
+    }
+
+    @media (width >= 768px) {
+        .movie-grid {
+            grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+        }
+    }
 }

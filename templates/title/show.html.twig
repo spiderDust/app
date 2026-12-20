@@ -3,35 +3,52 @@
 {% block title %}{{ title.name }} · {{ app_name }}{% endblock %}
 
 {% block body %}
-    <a class="btn-solid" href="{{ path('app_home') }}">{{ 'All titles'|trans }}</a>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-5">
+        <a class="btn-outline" href="{{ path('app_home') }}">{{ 'All titles'|trans }}</a>
 
-    {% if app.user %}
-        <div class="d-flex flex-wrap gap-2 my-3">
-            <form method="post" action="{{ path('app_account_watched_toggle', {id: title.id}) }}">
-                <input type="hidden" name="_token" value="{{ csrf_token('account') }}">
-                <button class="btn-outline" type="submit">{{ 'Toggle watch list'|trans }}</button>
-            </form>
-            <form method="post" action="{{ path('app_account_bookmark_toggle', {id: title.id}) }}">
-                <input type="hidden" name="_token" value="{{ csrf_token('account') }}">
-                <button class="btn-outline" type="submit">{{ 'Toggle bookmark'|trans }}</button>
-            </form>
-            <a class="btn-outline" href="{{ path('app_account_comment_new', {id: title.id}) }}">{{ 'Add comment'|trans }}</a>
-        </div>
+        {% if app.user %}
+            <div class="d-flex flex-wrap gap-3">
+                <form method="post" action="{{ path('app_account_watched_toggle', {id: title.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('account') }}">
+                    <button class="btn-outline" type="submit">{{ 'Toggle watch list'|trans }}</button>
+                </form>
+                <form method="post" action="{{ path('app_account_bookmark_toggle', {id: title.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('account') }}">
+                    <button class="btn-outline" type="submit">{{ 'Toggle bookmark'|trans }}</button>
+                </form>
+                <a class="btn-outline" href="{{ path('app_account_comment_new', {id: title.id}) }}">{{ 'Add comment'|trans }}</a>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if title.backdropPath %}
+        <img class="title-backdrop mb-5" src="{{ title.backdropPath }}" alt="" loading="lazy">
     {% endif %}
 
-    <h1 class="h2 mt-3 mb-1">{{ title.name }}</h1>
-    <p class="text-body-secondary mb-4">
-        {% if title.releaseDate %}{{ title.releaseDate|date('Y-m-d') }}{% else %}{{ 'Unknown release date'|trans }}{% endif %}
-        {% if title.runtime %} · {{ title.runtime }} min{% endif %}
-        {% if title.collection %} · {{ title.collection.name }}{% endif %}
-    </p>
+    <div class="d-flex flex-wrap align-items-start gap-6 mb-6">
+        {% if title.posterPath %}
+            <img class="title-poster" src="{{ title.posterPath }}" alt="{{ title.name }}" width="380" height="570">
+        {% endif %}
 
-    <div class="row g-4">
-        <div class="col-lg-8">
+        <div class="flex-grow-1">
+            <h1 class="h2 mb-2">{{ title.name }}</h1>
+            <p class="fg-secondary mb-4">
+                {% if title.releaseDate %}{{ title.releaseDate|date('Y-m-d') }}{% else %}{{ 'Unknown release date'|trans }}{% endif %}
+                {% if title.runtime %} · {{ title.runtime }} min{% endif %}
+                {% if title.collection %} · {{ title.collection.name }}{% endif %}
+            </p>
+            {% include 'components/_badge-list.html.twig' with {
+                items: title.genres|map(genre => genre.name)
+            } only %}
+        </div>
+    </div>
+
+    <div class="row g-5">
+        <div class="lg:col-8">
             <div class="card">
                 <div class="card-body">
                     <h2 class="h5">{{ 'Overview'|trans }}</h2>
-                    <p>{{ title.overview ?: 'No overview yet.' }}</p>
+                    <p>{{ title.overview ?: 'No overview yet.'|trans }}</p>
 
                     {% include 'components/_detail-list.html.twig' with {
                         items: [
@@ -44,15 +61,10 @@
             </div>
         </div>
 
-        <div class="col-lg-4">
+        <div class="lg:col-4">
             <div class="card">
                 <div class="card-body">
-                    <h2 class="h5">{{ 'Genres'|trans }}</h2>
-                    {% include 'components/_badge-list.html.twig' with {
-                        items: title.genres|map(genre => genre.name)
-                    } only %}
-
-                    <h2 class="h5 mt-4">{{ 'External IDs'|trans }}</h2>
+                    <h2 class="h5">{{ 'External IDs'|trans }}</h2>
                     <ul class="list-unstyled mb-0">
                         {% if title.imdbId %}
                             <li>IMDb: <a href="https://www.imdb.com/title/{{ title.imdbId }}/" rel="noopener">{{ title.imdbId }}</a></li>
@@ -61,7 +73,7 @@
                             <li>TMDB: {{ title.tmdbId }}</li>
                         {% endif %}
                         {% if not title.imdbId and not title.tmdbId %}
-                            <li class="text-body-secondary">{{ 'None yet.'|trans }}</li>
+                            <li class="fg-secondary">{{ 'None yet.'|trans }}</li>
                         {% endif %}
                     </ul>
 
@@ -69,11 +81,11 @@
                         <h2 class="h5 mt-4">{{ 'Cast'|trans }}</h2>
                         <ul class="list-unstyled mb-0">
                             {% for credit in cast %}
-                                <li class="d-flex align-items-center gap-2 py-1">
+                                <li class="d-flex align-items-center gap-3 py-2">
                                     {% if credit.person.profilePath %}
-                                        <img src="{{ credit.person.profilePath }}" alt="{{ credit.person.name }}" loading="lazy" width="40" height="60" class="rounded">
+                                        <img src="{{ credit.person.profilePath }}" alt="{{ credit.person.name }}" loading="lazy" width="40" height="60" class="rounded-3 credit-avatar">
                                     {% endif %}
-                                    <span>{{ credit.person.name }}{% if credit.characterName %} · <span class="text-body-secondary">{{ credit.characterName }}</span>{% endif %}</span>
+                                    <span>{{ credit.person.name }}{% if credit.characterName %} · <span class="fg-secondary">{{ credit.characterName }}</span>{% endif %}</span>
                                 </li>
                             {% endfor %}
                         </ul>
@@ -83,7 +95,7 @@
                         <h2 class="h5 mt-4">{{ 'Crew'|trans }}</h2>
                         <ul class="list-unstyled mb-0">
                             {% for credit in crew %}
-                                <li class="py-1">{{ credit.person.name }}{% if credit.job %} · <span class="text-body-secondary">{{ credit.job.name }}</span>{% endif %}</li>
+                                <li class="py-1">{{ credit.person.name }}{% if credit.job %} · <span class="fg-secondary">{{ credit.job.name }}</span>{% endif %}</li>
                             {% endfor %}
                         </ul>
                     {% endif %}
@@ -94,7 +106,7 @@
                             {% for video in title.titleVideos %}
                                 <li class="py-1">
                                     <a href="{{ video.url }}" rel="noopener">{{ video.name }}</a>
-                                    <span class="text-body-secondary small">{{ video.type }}</span>
+                                    <span class="fg-secondary small">{{ video.type }}</span>
                                 </li>
                             {% endfor %}
                         </ul>
@@ -105,22 +117,22 @@
     </div>
 
     {% if title.seasons is not empty %}
-        <section class="mt-5">
-            <h2 class="h4 mb-3">{{ 'Seasons'|trans }}</h2>
+        <section class="mt-6">
+            <h2 class="h4 mb-4">{{ 'Seasons'|trans }}</h2>
             {% for season in title.seasons %}
-                <article class="card mb-3">
+                <article class="card mb-4">
                     <div class="card-body">
                         <h3 class="h5">{{ season.name }}</h3>
-                        <p class="text-body-secondary small mb-2">
+                        <p class="fg-secondary small mb-2">
                             {{ 'Season'|trans }} {{ season.seasonNumber }}
                             {% if season.airDate %} · {{ season.airDate|date('Y-m-d') }}{% endif %}
                         </p>
                         {% if season.overview %}<p>{{ season.overview }}</p>{% endif %}
                         <ul class="list-unstyled mb-0">
                             {% for episode in season.episodes %}
-                                <li class="py-1 border-bottom">
+                                <li class="py-2 border-bottom">
                                     {{ episode.episodeNumber }}. {{ episode.name }}
-                                    {% if episode.airDate %}<span class="text-body-secondary small">{{ episode.airDate|date('Y-m-d') }}</span>{% endif %}
+                                    {% if episode.airDate %}<span class="fg-secondary small">{{ episode.airDate|date('Y-m-d') }}</span>{% endif %}
                                 </li>
                             {% endfor %}
                         </ul>

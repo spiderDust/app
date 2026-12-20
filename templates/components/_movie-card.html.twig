@@ -1,14 +1,18 @@
 <article class="movie-card">
     <figure class="movie-card-media">
-        <a class="movie-card-poster" href="{{ path('app_title_show', {id: title.id}) }}" aria-label="Open {{ title.name }}">
-            <picture>
-                <img src="{{ title.posterPath }}" alt="Poster for {{ title.name }}" loading="lazy" width="380" height="570">
-            </picture>
-        </a>
+        <div class="movie-card-poster">
+            {% if title.posterPath %}
+                <picture>
+                    <img src="{{ title.posterPath }}" alt="{{ title.name }}" loading="lazy" width="380" height="570">
+                </picture>
+            {% else %}
+                <div class="movie-card-placeholder" aria-hidden="true">{{ title.name }}</div>
+            {% endif %}
+        </div>
 
         <figcaption class="movie-card-caption">
             <h3 class="movie-card-title">
-                <a href="{{ path('app_title_show', {id: title.id}) }}">{{ title.name }}</a>
+                <a class="movie-card-link" href="{{ path('app_title_show', {id: title.id}) }}">{{ title.name }}</a>
             </h3>
             <p class="movie-card-meta">
                 {% if title.year %}{{ title.year }}{% else %}{{ 'Unknown year'|trans }}{% endif %}

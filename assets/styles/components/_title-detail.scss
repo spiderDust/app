@@ -1,0 +1,29 @@
+@layer custom {
+    .title-backdrop {
+        width: 100%;
+        aspect-ratio: 16 / 6;
+        object-fit: cover;
+        object-position: center;
+        border-radius: var(--radius-6);
+        background-color: var(--bg-2);
+    }
+
+    .title-poster {
+        width: 100%;
+        max-width: 12rem;
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
+        object-position: center top;
+        border-radius: var(--radius-4);
+        background-color: var(--bg-2);
+    }
+
+    .credit-avatar {
+        width: 2.5rem;
+        height: 3.75rem;
+        flex-shrink: 0;
+        object-fit: cover;
+        object-position: center top;
+        background-color: var(--bg-2);
+    }
+}

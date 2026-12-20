@@ -7,7 +7,7 @@
     <h1 class="h2 mt-3 mb-4">{{ list.name }}</h1>
 
     {% if list.titles is empty %}
-        <p class="text-body-secondary">{{ 'This list is empty.'|trans }}</p>
+        <p class="fg-secondary">{{ 'This list is empty.'|trans }}</p>
     {% else %}
         <ul class="list-unstyled">
             {% for title in list.titles %}
