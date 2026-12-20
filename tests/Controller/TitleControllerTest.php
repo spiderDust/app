@@ -55,6 +55,7 @@ class TitleControllerTest extends WebTestCase
         $title = $this->createTitle();
         $title->softDelete();
         $this->entityManager()->flush();
+        $this->entityManager()->clear();
 
         $client->request('GET', '/title/'.$title->getId());
 

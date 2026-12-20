@@ -33,7 +33,6 @@ class TitleRepository extends ServiceEntityRepository
             ->leftJoin('t.genres', 'g')
             ->leftJoin('t.titleTranslations', 'tr', Join::WITH, 'tr.locale = :locale')
             ->setParameter('locale', $locale)
-            ->where('t.deletedAt IS NULL')
             ->orderBy('t.releaseDate', \SortDirection::Descending)
             ->addOrderBy('t.id', \SortDirection::Ascending)
             ->addOrderBy('g.name', \SortDirection::Ascending)
