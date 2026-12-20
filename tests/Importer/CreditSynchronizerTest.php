@@ -96,6 +96,7 @@ class CreditSynchronizerTest extends KernelTestCase
                     category: CreditCategory::Crew,
                     job: CreditJob::Director,
                     personTmdbId: '2710',
+                    profilePath: 'https://image.tmdb.org/t/p/w185/cameron.jpg',
                 ),
             ],
         ));
@@ -105,6 +106,8 @@ class CreditSynchronizerTest extends KernelTestCase
         $credit = $em->getRepository(Credit::class)->findOneBy(['title' => $title]);
         self::assertNotNull($credit);
         self::assertSame($person->getId(), $credit->getPerson()?->getId());
+        self::assertSame('2710', $person->getTmdbId());
+        self::assertSame('https://image.tmdb.org/t/p/w185/cameron.jpg', $person->getProfilePath());
     }
 
     private function createTitle(EntityManagerInterface $em): Title

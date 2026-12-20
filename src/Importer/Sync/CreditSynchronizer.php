@@ -49,13 +49,13 @@ final readonly class CreditSynchronizer
         if (null !== $data->personTmdbId) {
             $person = $repository->findOneBy(['tmdbId' => $data->personTmdbId]);
             if (null !== $person) {
-                return $person;
+                return $this->backfillPerson($person, $data);
             }
         }
 
         $person = $repository->findOneBy(['name' => $data->personName]);
         if (null !== $person) {
-            return $person;
+            return $this->backfillPerson($person, $data);
         }
 
         $person = new Person()
@@ -63,6 +63,19 @@ final readonly class CreditSynchronizer
             ->setTmdbId($data->personTmdbId)
             ->setProfilePath($data->profilePath);
         $this->entityManager->persist($person);
+
+        return $person;
+    }
+
+    private function backfillPerson(Person $person, CreditData $data): Person
+    {
+        if (null === $person->getTmdbId() && null !== $data->personTmdbId) {
+            $person->setTmdbId($data->personTmdbId);
+        }
+
+        if (null === $person->getProfilePath() && null !== $data->profilePath) {
+            $person->setProfilePath($data->profilePath);
+        }
 
         return $person;
     }
