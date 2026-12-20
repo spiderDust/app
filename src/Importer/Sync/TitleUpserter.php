@@ -6,7 +6,6 @@ namespace App\Importer\Sync;
 
 use App\Entity\Genre;
 use App\Entity\Title;
-use App\Enum\TitleType;
 use App\Importer\Dto\TitleData;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\String\Slugger\SluggerInterface;
@@ -25,10 +24,12 @@ final readonly class TitleUpserter
         $slug = $this->slugger->slug((string) ($title->getName() ?? $data->name))->lower()->toString();
 
         $title
-            ->setType(TitleType::Movie)
+            ->setType($data->type)
             ->setSlug($slug)
             ->setOriginalName($data->originalName ?? $data->name)
             ->setReleaseDate($data->releaseDate)
+            ->setFirstAirDate($data->firstAirDate)
+            ->setLastAirDate($data->lastAirDate)
             ->setRuntime($data->runtime)
             ->setPosterPath($data->posterPath)
             ->setBackdropPath($data->backdropPath)

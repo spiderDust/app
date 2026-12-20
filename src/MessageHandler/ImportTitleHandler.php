@@ -19,8 +19,8 @@ final readonly class ImportTitleHandler
     public function __invoke(ImportTitle $message): void
     {
         $query = $message->imdb
-            ? new MetadataQuery(imdbId: $message->identifier, locale: $message->locale)
-            : new MetadataQuery(name: $message->identifier, year: $message->year, locale: $message->locale);
+            ? new MetadataQuery(imdbId: $message->identifier, locale: $message->locale, type: $message->type)
+            : new MetadataQuery(name: $message->identifier, year: $message->year, locale: $message->locale, type: $message->type);
 
         $this->importer->import($query, $message->provider);
     }

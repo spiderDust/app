@@ -137,6 +137,27 @@ class TitleUpserterTest extends KernelTestCase
         self::assertSame('Ripley retourne sur LV-426.', $title->getOverview());
     }
 
+    public function testUpsertPersistsTvTypeAndAirDates(): void
+    {
+        $em = $this->entityManager();
+        $this->clearDatabase($em);
+        $upserter = self::getContainer()->get(TitleUpserter::class);
+
+        $title = $upserter->upsert(new TitleData(
+            name: 'Twin Peaks',
+            provider: 'tmdb',
+            tmdbId: '1920',
+            type: TitleType::Tv,
+            firstAirDate: new \DateTimeImmutable('1990-04-08'),
+            lastAirDate: new \DateTimeImmutable('1991-06-10'),
+        ));
+        $em->flush();
+
+        self::assertSame(TitleType::Tv, $title->getType());
+        self::assertSame('1990-04-08', $title->getFirstAirDate()?->format('Y-m-d'));
+        self::assertSame('1991-06-10', $title->getLastAirDate()?->format('Y-m-d'));
+    }
+
     private function entityManager(): EntityManagerInterface
     {
         return self::getContainer()->get(EntityManagerInterface::class);

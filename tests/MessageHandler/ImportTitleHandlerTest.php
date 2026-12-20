@@ -8,6 +8,7 @@ use App\Importer\Dto\MetadataQuery;
 use App\Importer\Dto\TitleData;
 use App\Importer\Provider\MetadataProviderInterface;
 use App\Importer\Sync\CreditSynchronizer;
+use App\Importer\Sync\SeasonSynchronizer;
 use App\Importer\Sync\TitleUpserter;
 use App\Importer\Sync\TranslationSynchronizer;
 use App\Importer\Sync\VideoSynchronizer;
@@ -100,6 +101,7 @@ class ImportTitleHandlerTest extends KernelTestCase
             $container->get(TranslationSynchronizer::class),
             $container->get(CreditSynchronizer::class),
             $container->get(VideoSynchronizer::class),
+            $container->get(SeasonSynchronizer::class),
             $container->get(EntityManagerInterface::class),
             new ArrayAdapter(),
         );

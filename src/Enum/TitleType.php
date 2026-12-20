@@ -8,4 +8,13 @@ enum TitleType: int
 {
     case Movie = 1;
     case Tv = 2;
+
+    public static function fromName(string $name): ?self
+    {
+        return match (strtolower(trim($name))) {
+            'movie' => self::Movie,
+            'tv' => self::Tv,
+            default => null,
+        };
+    }
 }

@@ -6,6 +6,7 @@ namespace App\Tests\Importer;
 
 use App\Enum\CreditCategory;
 use App\Enum\CreditJob;
+use App\Enum\TitleType;
 use App\Importer\Dto\MetadataQuery;
 use App\Importer\Provider\TmdbProvider;
 use PHPUnit\Framework\TestCase;
@@ -165,5 +166,61 @@ class TmdbProviderTest extends TestCase
         $provider = new TmdbProvider(new MockHttpClient(new MockResponse($body)), new ArrayAdapter());
 
         self::assertNull($provider->fetch(new MetadataQuery(imdbId: 'tt9999999')));
+    }
+
+    public function testFetchTvMapsShowSeasonsAndEpisodes(): void
+    {
+        $show = json_encode([
+            'id' => 1920,
+            'name' => 'Twin Peaks',
+            'original_name' => 'Twin Peaks',
+            'first_air_date' => '1990-04-08',
+            'last_air_date' => '1991-06-10',
+            'overview' => 'An eccentric FBI agent investigates a murder.',
+            'poster_path' => '/tp.jpg',
+            'external_ids' => ['imdb_id' => 'tt0098936'],
+            'genres' => [['name' => 'Mystery']],
+            'seasons' => [
+                ['season_number' => 0],
+                ['season_number' => 1],
+            ],
+        ], \JSON_THROW_ON_ERROR);
+        $season1 = json_encode([
+            'season_number' => 1,
+            'name' => 'Season 1',
+            'air_date' => '1990-04-08',
+            'poster_path' => '/s1.jpg',
+            'episodes' => [
+                [
+                    'episode_number' => 1,
+                    'name' => 'Pilot',
+                    'overview' => 'The body of Laura Palmer is found.',
+                    'air_date' => '1990-04-08',
+                    'runtime' => 94,
+                    'still_path' => '/ep1.jpg',
+                ],
+            ],
+        ], \JSON_THROW_ON_ERROR);
+
+        $client = new MockHttpClient([
+            new MockResponse($show),
+            new MockResponse($season1),
+        ]);
+        $provider = new TmdbProvider($client, new ArrayAdapter());
+
+        $data = $provider->fetch(new MetadataQuery(tmdbId: '1920', type: TitleType::Tv));
+
+        self::assertNotNull($data);
+        self::assertSame(TitleType::Tv, $data->type);
+        self::assertSame('Twin Peaks', $data->name);
+        self::assertSame('tt0098936', $data->imdbId);
+        self::assertSame('1990-04-08', $data->firstAirDate?->format('Y-m-d'));
+        self::assertSame('1991-06-10', $data->lastAirDate?->format('Y-m-d'));
+        self::assertCount(1, $data->seasons);
+        self::assertSame('Season 1', $data->seasons[0]->name);
+        self::assertCount(1, $data->seasons[0]->episodes);
+        self::assertSame('Pilot', $data->seasons[0]->episodes[0]->name);
+        self::assertSame(94, $data->seasons[0]->episodes[0]->runtime);
+        self::assertSame('https://image.tmdb.org/t/p/w500/ep1.jpg', $data->seasons[0]->episodes[0]->stillPath);
     }
 }

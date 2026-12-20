@@ -10,6 +10,7 @@ use App\Importer\Dto\MetadataQuery;
 use App\Importer\Dto\TitleData;
 use App\Importer\Provider\MetadataProviderInterface;
 use App\Importer\Sync\CreditSynchronizer;
+use App\Importer\Sync\SeasonSynchronizer;
 use App\Importer\Sync\TitleUpserter;
 use App\Importer\Sync\TranslationSynchronizer;
 use App\Importer\Sync\VideoSynchronizer;
@@ -27,6 +28,7 @@ final readonly class TitleImporter
         private TranslationSynchronizer $translations,
         private CreditSynchronizer $credits,
         private VideoSynchronizer $videos,
+        private SeasonSynchronizer $seasons,
         private EntityManagerInterface $entityManager,
         private CacheInterface $cache,
     ) {
@@ -57,6 +59,7 @@ final readonly class TitleImporter
         $this->translations->sync($title, $data);
         $this->credits->sync($title, $data);
         $this->videos->sync($title, $data);
+        $this->seasons->sync($title, $data);
 
         $this->entityManager->flush();
 

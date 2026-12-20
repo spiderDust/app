@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Enum\TitleType;
 use App\Importer\Dto\MetadataQuery;
 use App\Importer\TitleImporter;
 use App\Message\ImportTitle;
@@ -40,10 +41,19 @@ final readonly class ImportTitleCommand
         bool $sync = false,
         #[Option('Locale, for example fr')]
         ?string $locale = null,
+        #[Option('Title type: movie or tv')]
+        string $type = 'movie',
     ): int {
+        $titleType = TitleType::fromName($type);
+        if (null === $titleType) {
+            $io->error(\sprintf('Unsupported type "%s". Use "movie" or "tv".', $type));
+
+            return Command::FAILURE;
+        }
+
         $query = $imdb
-            ? new MetadataQuery(imdbId: $identifier, locale: $locale)
-            : new MetadataQuery(name: $identifier, year: $year, locale: $locale);
+            ? new MetadataQuery(imdbId: $identifier, locale: $locale, type: $titleType)
+            : new MetadataQuery(name: $identifier, year: $year, locale: $locale, type: $titleType);
 
         if ($sync) {
             $title = $this->importer->import($query, $provider);
@@ -57,7 +67,7 @@ final readonly class ImportTitleCommand
             return Command::SUCCESS;
         }
 
-        $this->bus->dispatch(new ImportTitle($identifier, $provider, $year, $imdb, $locale));
+        $this->bus->dispatch(new ImportTitle($identifier, $provider, $year, $imdb, $locale, $titleType));
         $io->success(\sprintf('Queued import for "%s".', $identifier));
 
         return Command::SUCCESS;

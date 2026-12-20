@@ -19,4 +19,11 @@ class TitleTypeTest extends TestCase
     {
         self::assertSame(TitleType::Movie, TitleType::from(1));
     }
+
+    public function testFromName(): void
+    {
+        self::assertSame(TitleType::Movie, TitleType::fromName('movie'));
+        self::assertSame(TitleType::Tv, TitleType::fromName(' TV '));
+        self::assertNull(TitleType::fromName('unknown'));
+    }
 }

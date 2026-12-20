@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Importer\Provider;
 
+use App\Enum\TitleType;
 use App\Importer\Dto\MetadataQuery;
 use App\Importer\Dto\TitleData;
 use App\Importer\Support\NormalizesNullableStrings;
@@ -32,7 +33,8 @@ final readonly class OmdbProvider implements MetadataProviderInterface
 
     public function supports(MetadataQuery $query): bool
     {
-        return null !== $query->imdbId || (null !== $query->name && '' !== $query->name);
+        return TitleType::Movie === $query->type
+            && (null !== $query->imdbId || (null !== $query->name && '' !== $query->name));
     }
 
     public function fetch(MetadataQuery $query): ?TitleData

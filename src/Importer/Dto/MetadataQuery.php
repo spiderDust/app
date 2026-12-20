@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Importer\Dto;
 
+use App\Enum\TitleType;
+
 final readonly class MetadataQuery
 {
     public function __construct(
@@ -12,6 +14,7 @@ final readonly class MetadataQuery
         public ?string $name = null,
         public ?int $year = null,
         public ?string $locale = null,
+        public TitleType $type = TitleType::Movie,
     ) {
     }
 }
