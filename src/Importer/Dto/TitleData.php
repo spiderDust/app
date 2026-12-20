@@ -9,6 +9,7 @@ final readonly class TitleData
     /**
      * @param list<string>     $genres
      * @param list<CreditData> $credits
+     * @param list<VideoData>  $videos
      */
     public function __construct(
         public string $name,
@@ -24,6 +25,7 @@ final readonly class TitleData
         public ?string $backdropPath = null,
         public ?string $locale = null,
         public array $credits = [],
+        public array $videos = [],
     ) {
     }
 

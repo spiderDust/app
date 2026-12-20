@@ -12,6 +12,7 @@ use App\Importer\Provider\MetadataProviderInterface;
 use App\Importer\Sync\CreditSynchronizer;
 use App\Importer\Sync\TitleUpserter;
 use App\Importer\Sync\TranslationSynchronizer;
+use App\Importer\Sync\VideoSynchronizer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Cache\CacheInterface;
@@ -25,6 +26,7 @@ final readonly class TitleImporter
         private TitleUpserter $upserter,
         private TranslationSynchronizer $translations,
         private CreditSynchronizer $credits,
+        private VideoSynchronizer $videos,
         private EntityManagerInterface $entityManager,
         private CacheInterface $cache,
     ) {
@@ -54,6 +56,7 @@ final readonly class TitleImporter
         $title = $this->upserter->upsert($data);
         $this->translations->sync($title, $data);
         $this->credits->sync($title, $data);
+        $this->videos->sync($title, $data);
 
         $this->entityManager->flush();
 

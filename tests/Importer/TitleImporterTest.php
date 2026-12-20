@@ -7,14 +7,17 @@ namespace App\Tests\Importer;
 use App\Cache\CacheKeys;
 use App\Entity\Credit;
 use App\Entity\TitleTranslation;
+use App\Entity\TitleVideo;
 use App\Enum\CreditCategory;
 use App\Importer\Dto\CreditData;
 use App\Importer\Dto\MetadataQuery;
 use App\Importer\Dto\TitleData;
+use App\Importer\Dto\VideoData;
 use App\Importer\Provider\MetadataProviderInterface;
 use App\Importer\Sync\CreditSynchronizer;
 use App\Importer\Sync\TitleUpserter;
 use App\Importer\Sync\TranslationSynchronizer;
+use App\Importer\Sync\VideoSynchronizer;
 use App\Importer\TitleImporter;
 use App\Tests\Support\CleansDatabase;
 use Doctrine\ORM\EntityManagerInterface;
@@ -48,6 +51,9 @@ class TitleImporterTest extends KernelTestCase
             credits: [
                 new CreditData(personName: 'Sigourney Weaver', category: CreditCategory::Cast, characterName: 'Ripley'),
             ],
+            videos: [
+                new VideoData(name: 'Trailer', url: 'https://www.youtube.com/watch?v=abc123', type: 'Trailer'),
+            ],
         ));
 
         $importer = $this->createImporter([$first, $second], $cache);
@@ -57,6 +63,7 @@ class TitleImporterTest extends KernelTestCase
         self::assertSame('Aliens, le retour', $title->getName());
         self::assertCount(1, $em->getRepository(TitleTranslation::class)->findAll());
         self::assertCount(1, $em->getRepository(Credit::class)->findAll());
+        self::assertCount(1, $em->getRepository(TitleVideo::class)->findAll());
 
         foreach (CacheKeys::LOCALES as $locale) {
             self::assertFalse($cache->getItem(CacheKeys::titleList($locale))->isHit());
@@ -92,6 +99,7 @@ class TitleImporterTest extends KernelTestCase
             $container->get(TitleUpserter::class),
             $container->get(TranslationSynchronizer::class),
             $container->get(CreditSynchronizer::class),
+            $container->get(VideoSynchronizer::class),
             $container->get(EntityManagerInterface::class),
             $cache,
         );

@@ -37,6 +37,13 @@ class TmdbProviderTest extends TestCase
             'backdrop_path' => '/backdrop.jpg',
             'genres' => [['name' => 'Action'], ['name' => 'Sci-Fi']],
             'credits' => ['cast' => $cast, 'crew' => $crew],
+            'videos' => [
+                'results' => [
+                    ['name' => 'Official Trailer', 'site' => 'YouTube', 'key' => 'abc123', 'type' => 'Trailer'],
+                    ['name' => 'Vimeo Clip', 'site' => 'Vimeo', 'key' => '98765', 'type' => 'Clip'],
+                    ['name' => 'Unsupported', 'site' => 'Other', 'key' => 'xyz', 'type' => 'Teaser'],
+                ],
+            ],
         ], \JSON_THROW_ON_ERROR);
         $client = new MockHttpClient(new MockResponse($body));
         $provider = new TmdbProvider($client, new ArrayAdapter());
@@ -59,6 +66,11 @@ class TmdbProviderTest extends TestCase
         self::assertSame('Role 1', $data->credits[0]->characterName);
         self::assertSame(CreditJob::Director, $data->credits[20]->job);
         self::assertSame(CreditCategory::Crew, $data->credits[20]->category);
+        self::assertCount(2, $data->videos);
+        self::assertSame('Official Trailer', $data->videos[0]->name);
+        self::assertSame('https://www.youtube.com/watch?v=abc123', $data->videos[0]->url);
+        self::assertSame('Trailer', $data->videos[0]->type);
+        self::assertSame('https://vimeo.com/98765', $data->videos[1]->url);
     }
 
     public function testFetchUsesFrenchLanguage(): void

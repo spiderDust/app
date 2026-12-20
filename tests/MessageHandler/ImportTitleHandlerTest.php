@@ -10,6 +10,7 @@ use App\Importer\Provider\MetadataProviderInterface;
 use App\Importer\Sync\CreditSynchronizer;
 use App\Importer\Sync\TitleUpserter;
 use App\Importer\Sync\TranslationSynchronizer;
+use App\Importer\Sync\VideoSynchronizer;
 use App\Importer\TitleImporter;
 use App\Message\ImportTitle;
 use App\MessageHandler\ImportTitleHandler;
@@ -98,6 +99,7 @@ class ImportTitleHandlerTest extends KernelTestCase
             $container->get(TitleUpserter::class),
             $container->get(TranslationSynchronizer::class),
             $container->get(CreditSynchronizer::class),
+            $container->get(VideoSynchronizer::class),
             $container->get(EntityManagerInterface::class),
             new ArrayAdapter(),
         );

@@ -9,6 +9,7 @@ use App\Enum\CreditJob;
 use App\Importer\Dto\CreditData;
 use App\Importer\Dto\MetadataQuery;
 use App\Importer\Dto\TitleData;
+use App\Importer\Dto\VideoData;
 use App\Importer\Support\NormalizesNullableStrings;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -23,6 +24,7 @@ final readonly class TmdbProvider implements MetadataProviderInterface
 
     private const int CAST_LIMIT = 20;
     private const int CREW_LIMIT = 12;
+    private const int VIDEO_LIMIT = 10;
 
     public function __construct(
         #[Target('tmdb')]
@@ -67,7 +69,7 @@ final readonly class TmdbProvider implements MetadataProviderInterface
     {
         if (null !== $query->tmdbId) {
             $movie = $this->client->request('GET', 'movie/'.rawurlencode($query->tmdbId), [
-                'query' => ['language' => $language, 'append_to_response' => 'credits'],
+                'query' => ['language' => $language, 'append_to_response' => 'credits,videos'],
             ])->toArray(false);
         } else {
             $results = $this->client->request('GET', 'search/movie', [
@@ -89,7 +91,7 @@ final readonly class TmdbProvider implements MetadataProviderInterface
             }
 
             $movie = $this->client->request('GET', 'movie/'.rawurlencode((string) $id), [
-                'query' => ['language' => $language, 'append_to_response' => 'credits'],
+                'query' => ['language' => $language, 'append_to_response' => 'credits,videos'],
             ])->toArray(false);
         }
 
@@ -122,6 +124,7 @@ final readonly class TmdbProvider implements MetadataProviderInterface
         }
 
         $credits = $this->parseCredits($movie['credits'] ?? null);
+        $videos = $this->parseVideos($movie['videos'] ?? null);
 
         $poster = $this->nullableString($movie['poster_path'] ?? null);
         $backdrop = $this->nullableString($movie['backdrop_path'] ?? null);
@@ -142,6 +145,7 @@ final readonly class TmdbProvider implements MetadataProviderInterface
             backdropPath: null !== $backdrop ? 'https://image.tmdb.org/t/p/w1280'.$backdrop : null,
             locale: $query->locale,
             credits: $credits,
+            videos: $videos,
         );
     }
 
@@ -208,6 +212,50 @@ final readonly class TmdbProvider implements MetadataProviderInterface
         }
 
         return $credits;
+    }
+
+    /** @return list<VideoData> */
+    private function parseVideos(mixed $data): array
+    {
+        if (!\is_array($data)) {
+            return [];
+        }
+
+        $results = $data['results'] ?? [];
+        if (!\is_array($results)) {
+            return [];
+        }
+
+        $videos = [];
+        foreach ($results as $video) {
+            if (\count($videos) >= self::VIDEO_LIMIT) {
+                break;
+            }
+            if (!\is_array($video)) {
+                continue;
+            }
+
+            $name = $this->nullableString($video['name'] ?? null);
+            $type = $this->nullableString($video['type'] ?? null);
+            $site = $this->nullableString($video['site'] ?? null);
+            $key = $this->nullableString($video['key'] ?? null);
+            if (null === $name || null === $type || null === $key) {
+                continue;
+            }
+
+            $url = match ($site) {
+                'YouTube' => 'https://www.youtube.com/watch?v='.rawurlencode($key),
+                'Vimeo' => 'https://vimeo.com/'.rawurlencode($key),
+                default => null,
+            };
+            if (null === $url) {
+                continue;
+            }
+
+            $videos[] = new VideoData(name: $name, url: $url, type: $type);
+        }
+
+        return $videos;
     }
 
     private function language(?string $locale): string
