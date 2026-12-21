@@ -16,7 +16,7 @@ doctrine:
         auto_mapping: true
         filters:
             soft_delete:
-                class: App\Doctrine\Filter\SoftDeleteFilter
+                class: App\Filter\SoftDeleteFilter
                 enabled: true
         mappings:
             App:

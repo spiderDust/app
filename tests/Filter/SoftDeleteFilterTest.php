@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Doctrine;
+namespace App\Tests\Filter;
 
 use App\Entity\Title;
 use App\Enum\TitleType;
