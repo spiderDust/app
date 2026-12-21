@@ -22,6 +22,7 @@ final class TitleListItem
         public readonly ?string $imdbId,
         public readonly ?string $collection = null,
         ?string $genre = null,
+        public readonly ?\DateTimeImmutable $firstAirDate = null,
     ) {
         if (null !== $genre) {
             $this->genres[] = $genre;
@@ -30,7 +31,7 @@ final class TitleListItem
 
     public function getYear(): ?string
     {
-        return $this->releaseDate?->format('Y');
+        return ($this->releaseDate ?? $this->firstAirDate)?->format('Y');
     }
 
     /** @return list<string> */
