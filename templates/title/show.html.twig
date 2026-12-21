@@ -141,4 +141,15 @@
             {% endfor %}
         </section>
     {% endif %}
+
+    {% if similar is not empty %}
+        <section class="mt-6">
+            <h2 class="h4 mb-4">{{ 'More like this'|trans }}</h2>
+            <div class="movie-grid">
+                {% for item in similar %}
+                    {% include 'components/_movie-card.html.twig' with {title: item} only %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
 {% endblock %}

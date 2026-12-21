@@ -27,6 +27,47 @@ class TitleRepository extends ServiceEntityRepository
     }
 
     /** @return list<TitleListItem> */
+    public function findSimilar(Title $title, string $locale = 'en', int $limit = 6): array
+    {
+        if (null !== $title->getCollection()) {
+            $qb = $this->createQueryBuilder('t')
+                ->where('t.collection = :collection')
+                ->andWhere('t.id != :id')
+                ->setParameter('collection', $title->getCollection())
+                ->setParameter('id', $title->getId());
+        } else {
+            $genreIds = $title->getGenres()->map(static fn (\App\Entity\Genre $g) => $g->getId())->toArray();
+            if ([] === $genreIds) {
+                return [];
+            }
+            $qb = $this->createQueryBuilder('t')
+                ->innerJoin('t.genres', 'sg')
+                ->where('sg.id IN (:genres)')
+                ->andWhere('t.id != :id')
+                ->setParameter('genres', $genreIds)
+                ->setParameter('id', $title->getId())
+                ->groupBy('t.id');
+        }
+
+        /** @var list<TitleListItem> $result */
+        $result = $qb
+            ->select(\sprintf(
+                'NEW %s(t.id, COALESCE(tr.name, t.name), t.releaseDate, t.runtime, COALESCE(tr.overview, t.overview), t.type, t.posterPath, t.imdbId, c.name, NULL, t.firstAirDate)',
+                TitleListItem::class,
+            ))
+            ->leftJoin('t.collection', 'c')
+            ->leftJoin('t.titleTranslations', 'tr', Join::WITH, 'tr.locale = :locale')
+            ->setParameter('locale', $locale)
+            ->addSelect('COALESCE(t.releaseDate, t.firstAirDate) AS HIDDEN sortDate')
+            ->orderBy('sortDate', \SortDirection::Descending)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+
+        return $result;
+    }
+
+    /** @return list<TitleListItem> */
     public function getTitles(string $locale = 'en'): array
     {
         return $this->findPage(new TitleFilter(), $locale, 0)->items;

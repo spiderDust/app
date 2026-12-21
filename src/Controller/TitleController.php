@@ -89,6 +89,7 @@ final class TitleController extends AbstractController
             'overview' => $translation?->getOverview() ?? $title->getOverview(),
             'cast' => $this->credits->findCastByTitle($title),
             'crew' => $this->credits->findCrewByTitle($title),
+            'similar' => $this->titles->findSimilar($title, $locale),
         ]);
     }
 }
