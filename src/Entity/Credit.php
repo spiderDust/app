@@ -24,6 +24,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
 )]
 #[ORM\Entity(repositoryClass: CreditRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_CREDIT_TITLE_PERSON_CATEGORY', fields: ['title', 'person', 'category'])]
+#[ORM\Index(name: 'idx_credit_title_category', columns: ['title_id', 'category'])]
 class Credit
 {
     #[ORM\Id]

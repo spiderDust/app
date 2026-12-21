@@ -31,6 +31,9 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 #[ORM\Entity(repositoryClass: TitleRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 #[ORM\Index(name: 'idx_title_type', columns: ['type'])]
+#[ORM\Index(name: 'idx_title_release_date', columns: ['release_date'])]
+#[ORM\Index(name: 'idx_title_first_air_date', columns: ['first_air_date'])]
+#[ORM\Index(name: 'idx_title_created_at', columns: ['created_at'])]
 class Title
 {
     use SoftDeletableTrait;
