@@ -1,0 +1,57 @@
+@use "bootstrap/scss/config" as *;
+@use "bootstrap/scss/mixins/tokens" as *;
+
+$filters-tokens: () !default;
+$filters-tokens: defaults(
+    (
+        --filters-bg: var(--theme-bg-subtle, var(--bg-2)),
+        --filters-radius: var(--radius-5),
+        --filters-gap: var(--spacer-4),
+    ),
+    $filters-tokens
+);
+
+@layer custom {
+    .filters {
+        @include tokens($filters-tokens);
+
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: var(--filters-gap);
+        padding: var(--spacer-5);
+        background-color: var(--filters-bg);
+        border-radius: var(--filters-radius);
+        margin-block-end: var(--spacer-7);
+    }
+
+    .filters-field {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacer-2);
+        flex: 1 1 10rem;
+        min-width: 0;
+
+        &--search {
+            flex: 2 1 16rem;
+        }
+
+        &--year {
+            flex: 0 1 7rem;
+        }
+
+        &--actions {
+            flex: 0 0 auto;
+            flex-direction: row;
+            align-items: flex-end;
+            gap: var(--spacer-3);
+        }
+    }
+
+    .filters-clear {
+        display: block;
+        width: 100%;
+        padding-block-start: var(--spacer-2);
+        font-size: var(--font-size-sm);
+    }
+}
