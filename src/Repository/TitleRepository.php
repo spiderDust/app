@@ -143,6 +143,13 @@ class TitleRepository extends ServiceEntityRepository
                 ->setParameter('genre', $genre);
         }
 
+        if (null !== $collection = $filter->collectionSlug()) {
+            $qb
+                ->innerJoin('t.collection', 'fc')
+                ->andWhere('fc.slug = :collection')
+                ->setParameter('collection', $collection);
+        }
+
         if (null !== $year = $filter->releaseYear()) {
             $qb
                 ->andWhere('COALESCE(t.releaseDate, t.firstAirDate) >= :yearStart')

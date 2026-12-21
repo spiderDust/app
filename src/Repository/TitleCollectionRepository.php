@@ -17,4 +17,18 @@ class TitleCollectionRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, TitleCollection::class);
     }
+
+    /** @return list<TitleCollection> */
+    public function findWithTitles(): array
+    {
+        /** @var list<TitleCollection> $result */
+        $result = $this->createQueryBuilder('c')
+            ->innerJoin('c.titles', 't')
+            ->orderBy('c.name', \SortDirection::Ascending)
+            ->distinct()
+            ->getQuery()
+            ->getResult();
+
+        return $result;
+    }
 }

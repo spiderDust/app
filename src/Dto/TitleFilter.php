@@ -13,6 +13,7 @@ final readonly class TitleFilter
         public ?string $q = null,
         public ?string $type = null,
         public ?string $genre = null,
+        public ?string $collection = null,
         public ?string $year = null,
         public ?string $sort = null,
         public ?string $page = null,
@@ -46,6 +47,17 @@ final readonly class TitleFilter
         }
 
         $trimmed = trim($this->genre);
+
+        return '' === $trimmed ? null : $trimmed;
+    }
+
+    public function collectionSlug(): ?string
+    {
+        if (null === $this->collection) {
+            return null;
+        }
+
+        $trimmed = trim($this->collection);
 
         return '' === $trimmed ? null : $trimmed;
     }
@@ -90,6 +102,7 @@ final readonly class TitleFilter
         return null === $this->searchTerm()
             && null === $this->titleType()
             && null === $this->genreSlug()
+            && null === $this->collectionSlug()
             && null === $this->releaseYear()
             && TitleSort::ReleaseDate === $this->sortBy()
             && 1 === $this->pageNumber();
@@ -108,6 +121,9 @@ final readonly class TitleFilter
         }
         if (null !== $this->genreSlug()) {
             $params['genre'] = $this->genreSlug();
+        }
+        if (null !== $this->collectionSlug()) {
+            $params['collection'] = $this->collectionSlug();
         }
         if (null !== $this->releaseYear()) {
             $params['year'] = $this->releaseYear();
