@@ -11,6 +11,7 @@ use App\Dto\TitlePage;
 use App\Entity\Title;
 use App\Repository\CreditRepository;
 use App\Repository\GenreRepository;
+use App\Repository\TitleCollectionRepository;
 use App\Repository\TitleRepository;
 use App\Repository\TitleTranslationRepository;
 use Psr\Cache\InvalidArgumentException;
@@ -31,6 +32,7 @@ final class TitleController extends AbstractController
         private readonly CreditRepository $credits,
         private readonly TitleTranslationRepository $translations,
         private readonly GenreRepository $genres,
+        private readonly TitleCollectionRepository $collections,
     ) {
     }
 
@@ -66,6 +68,7 @@ final class TitleController extends AbstractController
             'pages' => $page->pages,
             'filter' => $filter,
             'genres' => $this->genres->findWithTitles(),
+            'collections' => $this->collections->findWithTitles(),
         ]);
     }
 

@@ -30,6 +30,17 @@
                 {% endfor %}
             </select>
         </div>
+        {% if collections is not empty %}
+            <div class="filters-field">
+                <label class="form-label" for="filter-collection">{{ 'Collection'|trans }}</label>
+                <select id="filter-collection" name="collection" class="form-control">
+                    <option value="">{{ 'All collections'|trans }}</option>
+                    {% for collection in collections %}
+                        <option value="{{ collection.slug }}"{% if filter.collectionSlug == collection.slug %} selected{% endif %}>{{ collection.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endif %}
         <div class="filters-field filters-field--year">
             <label class="form-label" for="filter-year">{{ 'Year'|trans }}</label>
             <input id="filter-year" name="year" type="number" min="1888" max="2100" value="{{ filter.releaseYear ?? '' }}" class="form-control" placeholder="1986">
