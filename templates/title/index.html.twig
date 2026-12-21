@@ -5,21 +5,70 @@
 {% block body %}
     {% include 'components/_page-header.html.twig' with {
         heading: 'Movies'|trans,
-        subtitle: titles|length ~ ' title' ~ (titles|length == 1 ? '' : 's')
+        subtitle: total ~ ' title' ~ (total == 1 ? '' : 's')
     } only %}
 
-    {% set featured = titles|first %}
+    <form method="get" action="{{ path('app_home') }}" class="filters" role="search">
+        <div class="filters-field filters-field--search">
+            <label class="form-label" for="filter-q">{{ 'Search'|trans }}</label>
+            <input id="filter-q" name="q" type="search" value="{{ filter.searchTerm ?? '' }}" class="form-control" placeholder="{{ 'Title name'|trans }}">
+        </div>
+        <div class="filters-field">
+            <label class="form-label" for="filter-type">{{ 'Type'|trans }}</label>
+            <select id="filter-type" name="type" class="form-control">
+                <option value="">{{ 'All types'|trans }}</option>
+                <option value="movie"{% if filter.titleType and filter.titleType.value == 1 %} selected{% endif %}>{{ 'Movie'|trans }}</option>
+                <option value="tv"{% if filter.titleType and filter.titleType.value == 2 %} selected{% endif %}>{{ 'TV'|trans }}</option>
+            </select>
+        </div>
+        <div class="filters-field">
+            <label class="form-label" for="filter-genre">{{ 'Genre'|trans }}</label>
+            <select id="filter-genre" name="genre" class="form-control">
+                <option value="">{{ 'All genres'|trans }}</option>
+                {% for genre in genres %}
+                    <option value="{{ genre.slug }}"{% if filter.genreSlug == genre.slug %} selected{% endif %}>{{ genre.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filters-field filters-field--year">
+            <label class="form-label" for="filter-year">{{ 'Year'|trans }}</label>
+            <input id="filter-year" name="year" type="number" min="1888" max="2100" value="{{ filter.releaseYear ?? '' }}" class="form-control" placeholder="1986">
+        </div>
+        <div class="filters-field">
+            <label class="form-label" for="filter-sort">{{ 'Sort'|trans }}</label>
+            <select id="filter-sort" name="sort" class="form-control">
+                <option value="release"{% if filter.sortBy.value == 'release' %} selected{% endif %}>{{ 'Release date'|trans }}</option>
+                <option value="name"{% if filter.sortBy.value == 'name' %} selected{% endif %}>{{ 'Name'|trans }}</option>
+                <option value="recent"{% if filter.sortBy.value == 'recent' %} selected{% endif %}>{{ 'Recently added'|trans }}</option>
+            </select>
+        </div>
+        <div class="filters-field filters-field--actions">
+            <button class="btn-solid theme-primary" type="submit">{{ 'Filter'|trans }}</button>
+            {% if not filter.isDefault %}
+                <a class="btn-outline" href="{{ path('app_home') }}">{{ 'Clear'|trans }}</a>
+            {% endif %}
+        </div>
+    </form>
 
-    {% if featured %}
-        {% include 'components/_movie-featured.html.twig' with {featured: featured} only %}
+    {% if filter.isDefault %}
+        {% set featured = titles|first %}
 
-        <h2 class="h4 mt-5 mb-3">{{ 'All titles'|trans }}</h2>
+        {% if featured %}
+            {% include 'components/_movie-featured.html.twig' with {featured: featured} only %}
+
+            <h2 class="h4 mt-5 mb-3">{{ 'All titles'|trans }}</h2>
+        {% endif %}
     {% endif %}
 
     {% if titles is empty %}
         <div class="card p-6 text-center">
-            <p class="mb-2">{{ 'No titles yet.'|trans }}</p>
-            <p class="fg-secondary mb-0">Import one with <code>php bin/console app:import:title tt0088763 --imdb</code>.</p>
+            {% if filter.isDefault %}
+                <p class="mb-2">{{ 'No titles yet.'|trans }}</p>
+                <p class="fg-secondary mb-0">Import one with <code>php bin/console app:import:title tt0088763 --imdb</code>.</p>
+            {% else %}
+                <p class="mb-2">{{ 'No titles match your filters.'|trans }}</p>
+                <a class="btn-outline" href="{{ path('app_home') }}">{{ 'Clear filters'|trans }}</a>
+            {% endif %}
         </div>
     {% else %}
         <div class="movie-grid">
@@ -27,5 +76,23 @@
                 {% include 'components/_movie-card.html.twig' with {title: title} only %}
             {% endfor %}
         </div>
+
+        {% if pages > 1 %}
+            <nav aria-label="{{ 'Pagination'|trans }}" class="d-flex align-items-center justify-content-between gap-3 mt-6">
+                {% if page > 1 %}
+                    <a class="btn-outline" href="{{ path('app_home', filter.toQueryParams(page - 1)) }}">{{ 'Previous'|trans }}</a>
+                {% else %}
+                    <span></span>
+                {% endif %}
+
+                <span class="fg-secondary small">{{ page }} / {{ pages }}</span>
+
+                {% if page < pages %}
+                    <a class="btn-outline" href="{{ path('app_home', filter.toQueryParams(page + 1)) }}">{{ 'Next'|trans }}</a>
+                {% else %}
+                    <span></span>
+                {% endif %}
+            </nav>
+        {% endif %}
     {% endif %}
 {% endblock %}
