@@ -17,4 +17,18 @@ class GenreRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Genre::class);
     }
+
+    /** @return list<Genre> */
+    public function findWithTitles(): array
+    {
+        /** @var list<Genre> $result */
+        $result = $this->createQueryBuilder('g')
+            ->innerJoin('g.titles', 't')
+            ->orderBy('g.name', \SortDirection::Ascending)
+            ->distinct()
+            ->getQuery()
+            ->getResult();
+
+        return $result;
+    }
 }
