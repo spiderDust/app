@@ -63,7 +63,7 @@ class ResetPasswordControllerTest extends WebTestCase
         self::assertResponseRedirects('/reset-password/check-email');
 
         self::assertQueuedEmailCount(1);
-        $event = $this->getMailerEvent(0);
+        $event = self::getMailerEvent(0);
         self::assertNotNull($event);
         $message = $event->getMessage();
         self::assertInstanceOf(TemplatedEmail::class, $message);
@@ -105,8 +105,9 @@ class ResetPasswordControllerTest extends WebTestCase
 
         self::assertInstanceOf(User::class, $user);
 
-        /** @var UserPasswordHasherInterface $passwordHasher */
         $passwordHasher = static::getContainer()->get(UserPasswordHasherInterface::class);
+        // @phpstan-ignore-next-line (container returns concrete class via PHPDoc, interface is correct at runtime)
+        \assert($passwordHasher instanceof UserPasswordHasherInterface);
         self::assertTrue($passwordHasher->isPasswordValid($user, 'newStrongPassword'));
     }
 }

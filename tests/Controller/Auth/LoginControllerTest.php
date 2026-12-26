@@ -23,13 +23,12 @@ class LoginControllerTest extends WebTestCase
         $this->client = static::createClient();
         $container = static::getContainer();
         $em = $container->get('doctrine.orm.entity_manager');
-        $userRepository = $em->getRepository(User::class);
-
         $this->clearDatabase($em);
 
         // Create a User fixture
-        /** @var UserPasswordHasherInterface $passwordHasher */
         $passwordHasher = $container->get('security.user_password_hasher');
+        // @phpstan-ignore-next-line (container returns concrete class via PHPDoc, interface is correct at runtime)
+        \assert($passwordHasher instanceof UserPasswordHasherInterface);
 
         $user = new User()->setEmail('email@example.com');
         $user->setPassword($passwordHasher->hashPassword($user, 'password'));

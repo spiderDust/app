@@ -96,6 +96,7 @@ class TmdbProviderTest extends TestCase
         self::assertNotNull($data);
         self::assertSame('fr', $data->locale);
         self::assertSame('Aliens, le retour', $data->name);
+        self::assertIsArray($seen[0]['query']);
         self::assertSame('fr-FR', $seen[0]['query']['language'] ?? null);
     }
 
@@ -157,6 +158,8 @@ class TmdbProviderTest extends TestCase
         self::assertSame('679', $data->tmdbId);
         self::assertSame('tt0090605', $data->imdbId);
         self::assertStringContainsString('find/tt0090605', $requests[0]['url']);
+        self::assertIsArray($requests[0]);
+        self::assertIsArray($requests[0]['query']);
         self::assertSame('imdb_id', $requests[0]['query']['external_source'] ?? null);
     }
 

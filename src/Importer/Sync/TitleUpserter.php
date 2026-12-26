@@ -21,7 +21,7 @@ final readonly class TitleUpserter
     public function upsert(TitleData $data): Title
     {
         $title = $this->findExisting($data) ?? new Title();
-        $slug = $this->slugger->slug((string) ($title->getName() ?? $data->name))->lower()->toString();
+        $slug = $this->slugger->slug($title->getName() ?? $data->name)->lower()->toString();
 
         $title
             ->setType($data->type)

@@ -34,6 +34,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 #[ORM\Index(name: 'idx_title_release_date', columns: ['release_date'])]
 #[ORM\Index(name: 'idx_title_first_air_date', columns: ['first_air_date'])]
 #[ORM\Index(name: 'idx_title_created_at', columns: ['created_at'])]
+#[ORM\Index(name: 'idx_title_search_vector', columns: ['search_vector'], flags: ['gin'])]
 class Title
 {
     use SoftDeletableTrait;
@@ -60,6 +61,9 @@ class Title
     #[Groups([ApiGroups::TITLE_READ, ApiGroups::TITLE_WRITE])]
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $originalName = null;
+
+    #[ORM\Column(type: Types::TEXT, name: 'search_vector', nullable: true, insertable: false, updatable: false, options: ['columnDefinition' => 'tsvector'])]
+    private ?string $searchVector = null;
 
     #[Groups([ApiGroups::TITLE_READ, ApiGroups::TITLE_WRITE])]
     #[ORM\Column(type: Types::TEXT, nullable: true)]
@@ -215,6 +219,11 @@ class Title
         return $this;
     }
 
+    public function getSearchVector(): ?string
+    {
+        return $this->searchVector;
+    }
+
     public function getOriginalName(): ?string
     {
         return $this->originalName;
@@ -352,7 +361,7 @@ class Title
     #[Assert\Callback]
     public function validateExternalIds(ExecutionContextInterface $context): void
     {
-        if (!$this->imdbId && !$this->tmdbId) {
+        if (null === $this->imdbId && null === $this->tmdbId) {
             $context->buildViolation('Provide an IMDb ID or a TMDB ID.')
                 ->atPath('imdbId')
                 ->addViolation();

@@ -1,15 +1,26 @@
 includes:
+    - vendor/phpstan/phpstan/conf/bleedingEdge.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
     - vendor/phpstan/phpstan-symfony/extension.neon
     - vendor/phpstan/phpstan-doctrine/extension.neon
 
 parameters:
-    level: 9
+    level: max
     paths:
         - bin/
         - config/
         - public/
         - src/
         - tests/
+
+    strictRules:
+        disallowedLooseComparison: true
+        booleansInConditions: true
+        uselessCast: true
+        requireParentConstructorCall: true
+        overwriteVariablesWithLoop: true
+        closureUsesThis: true
+        numericOperandsInArithmeticOperators: true
 
     symfony:
         containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml

@@ -62,7 +62,7 @@ final readonly class TmdbProvider implements MetadataProviderInterface
             $query->name,
             (string) $query->year,
             $language,
-        ])));
+        ], static fn (mixed $v): bool => null !== $v && '' !== $v)));
 
         return $this->cache->get($key, function (ItemInterface $item) use ($query, $language): ?TitleData {
             $data = $this->fetchFromApi($query, $language);
@@ -393,7 +393,7 @@ final readonly class TmdbProvider implements MetadataProviderInterface
                 'query' => $query->name,
                 $isTv ? 'first_air_date_year' : 'year' => $query->year,
                 'language' => $language,
-            ]),
+            ], static fn (mixed $v): bool => null !== $v && '' !== $v),
         ])->toArray(false)['results'] ?? [];
 
         return $this->firstResultId($results);

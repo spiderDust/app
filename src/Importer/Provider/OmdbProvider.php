@@ -47,7 +47,7 @@ final readonly class OmdbProvider implements MetadataProviderInterface
             'i' => $query->imdbId,
             't' => $query->name,
             'y' => $query->year,
-        ]);
+        ], static fn (mixed $v): bool => null !== $v && '' !== $v);
         $key = 'omdb.'.md5(implode('|', array_map(static fn (int|string $value): string => (string) $value, $params)));
 
         return $this->cache->get($key, function (ItemInterface $item) use ($params): ?TitleData {
@@ -79,10 +79,11 @@ final readonly class OmdbProvider implements MetadataProviderInterface
                 $releaseDate = $parsed;
             }
         }
+        $genre = $data['Genre'] ?? '';
         $genres = array_values(array_filter(array_map(
             trim(...),
-            explode(',', (string) ($data['Genre'] ?? '')),
-        )));
+            explode(',', \is_string($genre) ? $genre : ''),
+        ), static fn (string $s): bool => '' !== $s));
 
         return new TitleData(
             name: $name,
@@ -98,10 +99,10 @@ final readonly class OmdbProvider implements MetadataProviderInterface
 
     private function parseRuntime(?string $runtime): ?int
     {
-        if (null === $runtime || !preg_match('/^\d+/', $runtime, $matches)) {
+        if (null === $runtime || 1 !== preg_match('/^(\d+)/', $runtime, $matches)) {
             return null;
         }
 
-        return (int) $matches[0];
+        return (int) $matches[1];
     }
 }
