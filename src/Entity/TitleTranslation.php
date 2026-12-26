@@ -10,6 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: TitleTranslationRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_TITLE_TRANSLATION_LOCALE', fields: ['title', 'locale'])]
+#[ORM\Index(name: 'idx_title_translation_search_vector', columns: ['search_vector'], flags: ['gin'])]
 class TitleTranslation
 {
     #[ORM\Id]
@@ -25,6 +26,9 @@ class TitleTranslation
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $overview = null;
+
+    #[ORM\Column(type: Types::TEXT, name: 'search_vector', nullable: true, insertable: false, updatable: false, options: ['columnDefinition' => 'tsvector'])]
+    private ?string $searchVector = null;
 
     #[ORM\ManyToOne(inversedBy: 'titleTranslations')]
     #[ORM\JoinColumn(nullable: false)]
@@ -69,6 +73,11 @@ class TitleTranslation
         $this->overview = $overview;
 
         return $this;
+    }
+
+    public function getSearchVector(): ?string
+    {
+        return $this->searchVector;
     }
 
     public function getTitle(): ?Title

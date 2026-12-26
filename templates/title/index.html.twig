@@ -11,7 +11,8 @@
     <form method="get" action="{{ path('app_home') }}" class="filters" role="search">
         <div class="filters-field filters-field--search">
             <label class="form-label" for="filter-q">{{ 'Search'|trans }}</label>
-            <input id="filter-q" name="q" type="search" value="{{ filter.searchTerm ?? '' }}" class="form-control" placeholder="{{ 'Title name'|trans }}">
+            <input id="filter-q" name="q" type="search" value="{{ filter.searchTerm ?? '' }}" class="form-control" placeholder="{{ 'Title name'|trans }}" list="filter-q-suggestions" autocomplete="off">
+            <datalist id="filter-q-suggestions"></datalist>
         </div>
         <div class="filters-field">
             <label class="form-label" for="filter-type">{{ 'Type'|trans }}</label>

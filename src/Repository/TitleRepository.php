@@ -8,6 +8,7 @@ use App\Dto\TitleFilter;
 use App\Dto\TitleListItem;
 use App\Dto\TitlePage;
 use App\Entity\Title;
+use App\Entity\TitleTranslation;
 use App\Enum\TitleSort;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query\Expr\Join;
@@ -29,42 +30,70 @@ class TitleRepository extends ServiceEntityRepository
     /** @return list<TitleListItem> */
     public function findSimilar(Title $title, string $locale = 'en', int $limit = 6): array
     {
-        if (null !== $title->getCollection()) {
-            $qb = $this->createQueryBuilder('t')
-                ->where('t.collection = :collection')
-                ->andWhere('t.id != :id')
-                ->setParameter('collection', $title->getCollection())
-                ->setParameter('id', $title->getId());
+        $idsQb = $this->createQueryBuilder('t')
+            ->select('t.id')
+            ->where('t.id != :id')
+            ->setParameter('id', $title->getId())
+            ->addSelect('COALESCE(t.releaseDate, t.firstAirDate) AS HIDDEN sortDate')
+            ->orderBy('sortDate', \SortDirection::Descending)
+            ->addOrderBy('t.id', \SortDirection::Ascending)
+            ->setMaxResults($limit);
+
+        if (null !== $collection = $title->getCollection()) {
+            $idsQb
+                ->andWhere('t.collection = :collection')
+                ->setParameter('collection', $collection);
         } else {
             $genreIds = $title->getGenres()->map(static fn (\App\Entity\Genre $g) => $g->getId())->toArray();
             if ([] === $genreIds) {
                 return [];
             }
-            $qb = $this->createQueryBuilder('t')
+            $idsQb
                 ->innerJoin('t.genres', 'sg')
-                ->where('sg.id IN (:genres)')
-                ->andWhere('t.id != :id')
+                ->andWhere('sg.id IN (:genres)')
                 ->setParameter('genres', $genreIds)
-                ->setParameter('id', $title->getId())
                 ->groupBy('t.id');
         }
 
-        /** @var list<TitleListItem> $result */
-        $result = $qb
-            ->select(\sprintf(
-                'NEW %s(t.id, COALESCE(tr.name, t.name), t.releaseDate, t.runtime, COALESCE(tr.overview, t.overview), t.type, t.posterPath, t.imdbId, c.name, NULL, t.firstAirDate)',
-                TitleListItem::class,
-            ))
-            ->leftJoin('t.collection', 'c')
+        /** @var list<array{id: int}> $idRows */
+        $idRows = $idsQb->getQuery()->getArrayResult();
+
+        return $this->findItemsByIds(array_column($idRows, 'id'), $locale);
+    }
+
+    /** @return list<TitleListItem> */
+    public function suggest(string $term, string $locale = 'en', int $limit = 6): array
+    {
+        $tsQuery = self::buildTsQuery($term);
+        if ('' === $tsQuery) {
+            return [];
+        }
+
+        $qb = $this->createQueryBuilder('t')
+            ->select('t.id')
             ->leftJoin('t.titleTranslations', 'tr', Join::WITH, 'tr.locale = :locale')
-            ->setParameter('locale', $locale)
-            ->addSelect('COALESCE(t.releaseDate, t.firstAirDate) AS HIDDEN sortDate')
-            ->orderBy('sortDate', \SortDirection::Descending)
+            ->setParameter('locale', $locale);
+
+        /** @var list<array{id: int}> $idRows */
+        $idRows = $qb
+            ->andWhere(
+                $qb->expr()->orX(
+                    'TS_MATCH(t.searchVector, :tsquery) = true',
+                    \sprintf(
+                        'EXISTS (SELECT ts.id FROM %s ts WHERE ts.title = t AND TS_MATCH(ts.searchVector, :tsquery) = true)',
+                        TitleTranslation::class,
+                    ),
+                ),
+            )
+            ->setParameter('tsquery', $tsQuery)
+            ->addSelect('COALESCE(tr.name, t.name) AS HIDDEN sortName')
+            ->orderBy('sortName', \SortDirection::Ascending)
+            ->addOrderBy('t.id', \SortDirection::Ascending)
             ->setMaxResults($limit)
             ->getQuery()
-            ->getResult();
+            ->getArrayResult();
 
-        return $result;
+        return $this->findItemsByIds(array_column($idRows, 'id'), $locale);
     }
 
     /** @return list<TitleListItem> */
@@ -116,8 +145,21 @@ class TitleRepository extends ServiceEntityRepository
         $idRows = $idsQb->getQuery()->getArrayResult();
         $ids = array_column($idRows, 'id');
 
+        return new TitlePage(
+            items: $this->findItemsByIds($ids, $locale),
+            total: $total,
+            page: $page,
+            pages: $pages,
+        );
+    }
+
+    /** @param list<int> $ids
+     * @return list<TitleListItem>
+     */
+    private function findItemsByIds(array $ids, string $locale): array
+    {
         if ([] === $ids) {
-            return new TitlePage(items: [], total: $total, page: $page, pages: $pages);
+            return [];
         }
 
         /** @var list<TitleListItem> $rows */
@@ -155,7 +197,7 @@ class TitleRepository extends ServiceEntityRepository
             }
         }
 
-        return new TitlePage(items: $items, total: $total, page: $page, pages: $pages);
+        return $items;
     }
 
     private function createFilteredQueryBuilder(TitleFilter $filter, string $locale): QueryBuilder
@@ -165,10 +207,20 @@ class TitleRepository extends ServiceEntityRepository
             ->setParameter('locale', $locale);
 
         if (null !== $q = $filter->searchTerm()) {
-            $escaped = addcslashes(mb_strtolower($q), '\\%_');
-            $qb
-                ->andWhere("LOWER(COALESCE(tr.name, t.name)) LIKE :q ESCAPE '\\' OR LOWER(t.name) LIKE :q ESCAPE '\\'")
-                ->setParameter('q', '%'.$escaped.'%');
+            $tsQuery = self::buildTsQuery($q);
+            if ('' === $tsQuery) {
+                $qb->andWhere('1 = 0');
+            } else {
+                $qb->andWhere(
+                    $qb->expr()->orX(
+                        'TS_MATCH(t.searchVector, :tsquery) = true',
+                        \sprintf(
+                            'EXISTS (SELECT ts.id FROM %s ts WHERE ts.title = t AND TS_MATCH(ts.searchVector, :tsquery) = true)',
+                            TitleTranslation::class,
+                        ),
+                    ),
+                )->setParameter('tsquery', $tsQuery);
+            }
         }
 
         if (null !== $type = $filter->titleType()) {
@@ -200,5 +252,14 @@ class TitleRepository extends ServiceEntityRepository
         }
 
         return $qb;
+    }
+
+    /** Builds a prefix tsquery so partial words match as the user types. */
+    private static function buildTsQuery(string $term): string
+    {
+        preg_match_all('/[\p{L}\p{N}]+/u', mb_strtolower($term), $matches);
+        $tokens = \array_slice($matches[0], 0, 8);
+
+        return implode(' & ', array_map(static fn (string $token): string => "'".$token."':*", $tokens));
     }
 }
